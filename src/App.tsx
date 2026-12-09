@@ -9,6 +9,7 @@ import { useNow } from './components/CountdownBadge'
 import { Toast } from './components/ui/Toast'
 import { TendersTab } from './components/tenders/TendersTab'
 import { LeadsTab } from './components/leads/LeadsTab'
+import { EventsTab } from './components/events/EventsTab'
 import type { Preset, TabFilter } from './components/nav'
 
 export default function App() {
@@ -42,6 +43,9 @@ export default function App() {
         )}
         {tab === 'leads' && (
           <LeadsTab leads={store.leads} search={search} preset={preset} now={now} onEdit={() => {}} onClearPreset={() => setPreset(undefined)} dispatch={dispatch} onQuickAdd={() => {}} onImport={() => {}} />
+        )}
+        {tab === 'events' && (
+          <EventsTab events={store.events} search={search} now={now} onEdit={() => {}} dispatch={dispatch} onQuickAdd={() => {}} onImport={() => {}} />
         )}
       </section>
       <div className="fixed bottom-4 right-4 z-40 space-y-2">
