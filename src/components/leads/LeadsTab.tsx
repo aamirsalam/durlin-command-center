@@ -41,11 +41,10 @@ const OUTREACH_STYLE: Record<OutreachStatus, string> = {
 }
 
 function Priority({ score }: { score: number }) {
-  const tone = score >= 75 ? 'bg-cyan-400' : score >= 50 ? 'bg-zinc-400' : 'bg-zinc-600'
-  const text = score >= 75 ? 'text-cyan-300' : score >= 50 ? 'text-zinc-200' : 'text-zinc-500'
+  const tone = score >= 75 ? 'bg-cyan-400' : score >= 50 ? 'bg-zinc-400' : 'bg-zinc-500'
   return (
     <div className="flex items-center gap-2" title={`Priority ${score}/100`}>
-      <span className={cx('w-7 text-right text-sm font-semibold tabular-nums', text)}>{score}</span>
+      <span className="w-7 text-right text-sm font-semibold tabular-nums text-zinc-100">{score}</span>
       <span aria-hidden className="h-1.5 w-16 overflow-hidden rounded-full bg-zinc-800">
         <span className={cx('block h-full rounded-full', tone)} style={{ width: `${score}%` }} />
       </span>
@@ -89,7 +88,7 @@ export function LeadsTab({ leads, search, preset, now, onEdit, onClearPreset, di
       </FilterBar>
       <div className="overflow-x-auto rounded-lg border border-zinc-800">
         <table className="w-full min-w-[920px] text-sm">
-          <thead className="bg-zinc-900/80 text-left text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+          <thead className="bg-zinc-900 text-left text-xs font-medium text-zinc-400">
             <tr>
               <th className="px-3 py-2 font-medium">Company</th>
               <th className="px-3 py-2 font-medium">Buying signal</th>
@@ -102,7 +101,7 @@ export function LeadsTab({ leads, search, preset, now, onEdit, onClearPreset, di
             {rows.map((l) => (
               <tr key={l.id} onClick={() => onEdit(l)} className={cx('cursor-pointer transition-colors hover:bg-zinc-800/40', l.outreachStatus === 'Lost' && 'opacity-60')}>
                 <td className="px-3 py-2.5">
-                  <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(l) }} className="block text-left font-medium text-zinc-100 hover:text-cyan-300 focus-visible:text-cyan-300 focus-visible:outline-none">
+                  <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(l) }} className="block text-left font-medium text-zinc-100 hover:text-cyan-300 focus-visible:text-cyan-300">
                     {l.company}
                   </button>
                   <div className="text-xs text-zinc-500">{l.city}</div>
@@ -128,7 +127,7 @@ export function LeadsTab({ leads, search, preset, now, onEdit, onClearPreset, di
                     aria-label={`Outreach status for ${l.company}`}
                     value={l.outreachStatus}
                     onChange={(e) => changeStatus(l, e.target.value as OutreachStatus)}
-                    className={cx('rounded-md border bg-zinc-900 px-2 py-1 text-xs focus:outline-none focus-visible:border-cyan-400', OUTREACH_STYLE[l.outreachStatus])}
+                    className={cx('rounded-md border bg-zinc-900 px-2 py-1 text-xs focus-visible:border-cyan-400', OUTREACH_STYLE[l.outreachStatus])}
                   >
                     {OUTREACH_STATUSES.map((s) => <option key={s}>{s}</option>)}
                   </select>
@@ -175,7 +174,7 @@ export function LeadsTab({ leads, search, preset, now, onEdit, onClearPreset, di
             data-autofocus
             value={when}
             onChange={(e) => setWhen(e.target.value)}
-            className="mt-1.5 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 [color-scheme:dark] focus:border-cyan-400/60 focus:outline-none"
+            className="mt-1.5 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 [color-scheme:dark] focus:border-cyan-400/60"
           />
         </label>
       </Modal>

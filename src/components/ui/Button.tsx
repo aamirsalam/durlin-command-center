@@ -15,7 +15,7 @@ export function Button({ variant = 'secondary', className, ...rest }: ButtonHTML
       type="button"
       {...rest}
       className={cx(
-        'inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 disabled:opacity-50',
+        'press inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50',
         V[variant],
         className,
       )}

@@ -75,10 +75,10 @@ export function TendersTab({ tenders, search, preset, now, onEdit, onClearPreset
       </FilterBar>
       <div className="overflow-x-auto rounded-lg border border-zinc-800">
         <table className="w-full min-w-[920px] text-sm">
-          <thead className="bg-zinc-900/80 text-left text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+          <thead className="bg-zinc-900 text-left text-xs font-medium text-zinc-400">
             <tr>
               <th className="px-3 py-2 font-medium">Tender / Issuing authority</th>
-              <th className="px-3 py-2 font-medium">Portal · Domain</th>
+              <th className="px-3 py-2 font-medium">Portal and domain</th>
               <th className="px-3 py-2 text-right font-medium">Est. value</th>
               <th className="px-3 py-2 font-medium">Deadline</th>
               <th className="px-3 py-2 font-medium">DPIIT</th>
@@ -91,7 +91,7 @@ export function TendersTab({ tenders, search, preset, now, onEdit, onClearPreset
               return (
                 <tr key={t.id} onClick={() => onEdit(t)} className={cx('cursor-pointer transition-colors hover:bg-zinc-800/40', (closed || t.status === 'Passed') && 'opacity-60')}>
                   <td className="max-w-[380px] px-3 py-2.5">
-                    <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(t) }} className="block text-left font-medium text-zinc-100 hover:text-cyan-300 focus-visible:text-cyan-300 focus-visible:outline-none">
+                    <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(t) }} className="block text-left font-medium text-zinc-100 hover:text-cyan-300 focus-visible:text-cyan-300">
                       {t.title}
                     </button>
                     <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
@@ -115,7 +115,7 @@ export function TendersTab({ tenders, search, preset, now, onEdit, onClearPreset
                       aria-label={`Status for ${t.title}`}
                       value={t.status}
                       onChange={(e) => dispatch({ type: 'update', feed: 'tenders', id: t.id, patch: { status: e.target.value as TenderStatus } })}
-                      className={cx('rounded-md border bg-zinc-900 px-2 py-1 text-xs focus:outline-none focus-visible:border-cyan-400', STATUS_STYLE[t.status])}
+                      className={cx('rounded-md border bg-zinc-900 px-2 py-1 text-xs focus-visible:border-cyan-400', STATUS_STYLE[t.status])}
                     >
                       {TENDER_STATUSES.map((s) => <option key={s}>{s}</option>)}
                     </select>

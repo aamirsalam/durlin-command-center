@@ -32,7 +32,7 @@ export function Header({ onImport, onExport, onQuickAdd, onReset, onClear }: {
         <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-cyan-400 to-emerald-400 text-sm font-bold text-zinc-950">D</span>
         <div>
           <h1 className="text-[15px] font-semibold leading-tight text-zinc-50">Durlin <span className="font-normal text-zinc-400">Command Center</span></h1>
-          <p className="text-xs text-zinc-500">Business development · Kerala</p>
+          <p className="text-xs text-zinc-500">Business development, Kerala</p>
         </div>
       </div>
       <div className="flex items-center gap-2">
@@ -44,7 +44,7 @@ export function Header({ onImport, onExport, onQuickAdd, onReset, onClear }: {
             <MoreHorizontal className="size-4" />
           </Button>
           {menu && (
-            <div role="menu" className="absolute right-0 z-30 mt-1 w-52 rounded-lg border border-zinc-800 bg-zinc-900 p-1 shadow-xl shadow-black/40">
+            <div role="menu" className="popover-enter origin-top-right absolute right-0 z-30 mt-1 w-52 rounded-lg border border-zinc-800 bg-zinc-900 p-1 shadow-xl shadow-black/40">
               <button role="menuitem" type="button" onClick={() => { setMenu(false); setConfirm('reset') }} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800">
                 <RotateCcw aria-hidden className="size-4" />Reset to sample data
               </button>

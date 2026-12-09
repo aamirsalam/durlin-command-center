@@ -6,10 +6,10 @@ import { cx } from './ui/cx'
 type Card = { key: keyof Kpis; label: string; hint: string; icon: LucideIcon; target: TabFilter }
 
 const CARDS: Card[] = [
-  { key: 'activeTenders', label: 'Active Tenders', hint: 'Open and not passed', icon: FileStack, target: { tab: 'tenders', preset: 'active' } },
+  { key: 'activeTenders', label: 'Active Tenders', hint: 'Still open, not marked Passed', icon: FileStack, target: { tab: 'tenders', preset: 'active' } },
   { key: 'pitchesSent', label: 'Subcontracting Pitches Sent', hint: 'Prime contractor outreach', icon: Send, target: { tab: 'tenders', preset: 'pitches' } },
-  { key: 'deadlinesUnder7d', label: 'Upcoming Deadlines', hint: 'Closing in < 7 days', icon: AlarmClock, target: { tab: 'tenders', preset: 'deadlinesUnder7d' } },
-  { key: 'scheduledMeetings', label: 'Scheduled Meetings', hint: 'With leads, upcoming', icon: CalendarCheck, target: { tab: 'leads', preset: 'meetings' } },
+  { key: 'deadlinesUnder7d', label: 'Upcoming Deadlines', hint: 'Closing within 7 days', icon: AlarmClock, target: { tab: 'tenders', preset: 'deadlinesUnder7d' } },
+  { key: 'scheduledMeetings', label: 'Scheduled Meetings', hint: 'Upcoming meetings with leads', icon: CalendarCheck, target: { tab: 'leads', preset: 'meetings' } },
 ]
 
 export function KpiBar({ kpis, onSelect }: { kpis: Kpis; onSelect: (f: TabFilter) => void }) {
@@ -23,7 +23,7 @@ export function KpiBar({ kpis, onSelect }: { kpis: Kpis; onSelect: (f: TabFilter
             type="button"
             onClick={() => onSelect(target)}
             className={cx(
-              'group flex items-start justify-between rounded-xl border bg-zinc-900/60 p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-cyan-400',
+              'press group flex cursor-pointer items-start justify-between rounded-xl border bg-zinc-900/60 p-4 text-left',
               urgent ? 'border-amber-400/40 hover:border-amber-400/70' : 'border-zinc-800 hover:border-cyan-400/40',
             )}
           >

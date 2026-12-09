@@ -28,14 +28,14 @@ function FeedSummary({ feed, r }: { feed: Feed; r: FeedReport }) {
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm font-medium text-zinc-200">{FEED_LABEL[feed]}</span>
         <span className={cx('text-xs tabular-nums', skipped ? 'text-amber-200' : 'text-zinc-400')}>
-          {`${r.added} new · ${r.updated} updated · ${r.unchanged} unchanged · ${skipped} skipped`}
+          {`${r.added} new, ${r.updated} updated, ${r.unchanged} unchanged, ${skipped} skipped`}
         </span>
       </div>
       {skipped > 0 && (
         <details className="mt-1.5 text-xs text-zinc-400">
           <summary className="cursor-pointer text-zinc-500 hover:text-zinc-300">Show skipped rows</summary>
           <ul className="mt-1.5 max-h-40 space-y-0.5 overflow-y-auto">
-            {r.skippedDeleted > 0 && <li>{r.skippedDeleted} deleted earlier (deleted records stay deleted)</li>}
+            {r.skippedDeleted > 0 && <li>{r.skippedDeleted} deleted earlier, so not added back</li>}
             {r.invalid.map((x, i) => <li key={i}>Row {x.row}: {humanReason(feed, x.reason)}</li>)}
           </ul>
         </details>
@@ -116,7 +116,7 @@ export function ImportDialog({ open, onClose, store, dispatch }: { open: boolean
                 {b.error ? (
                   <span className="flex items-center gap-1 text-red-300"><AlertCircle aria-hidden className="size-3.5" />{b.error}</span>
                 ) : b.feed && !needsFeed.includes(b) ? (
-                  <span className="text-zinc-500">{FEED_LABEL[b.feed]} · {b.rows.length} row{b.rows.length === 1 ? '' : 's'}</span>
+                  <span className="text-zinc-500">{FEED_LABEL[b.feed]}, {b.rows.length} row{b.rows.length === 1 ? '' : 's'}</span>
                 ) : (
                   <label className="flex items-center gap-1.5 text-amber-200">
                     Which feed is {b.file}?

@@ -17,7 +17,7 @@ const setup = (store: Store = emptyStore()) => {
 test('shows per-feed preview with invalid reasons and deleted skips', async () => {
   setup({ ...emptyStore(), deleted: ['tenders:ref:gem/9'] })
   await userEvent.upload(screen.getByLabelText(/choose files/i), csv('t.csv', tendersCsv))
-  expect(await screen.findByText(/1 new · 0 updated · 0 unchanged · 2 skipped/)).toBeInTheDocument()
+  expect(await screen.findByText(/1 new, 0 updated, 0 unchanged, 2 skipped/)).toBeInTheDocument()
   await userEvent.click(screen.getByText(/show skipped rows/i))
   expect(screen.getByText(/row 3: issuing authority is required/i)).toBeInTheDocument()
   expect(screen.getByText(/1 deleted earlier/i)).toBeInTheDocument()
@@ -27,15 +27,15 @@ test('asks which feed when headers are not recognised', async () => {
   setup()
   await userEvent.upload(screen.getByLabelText(/choose files/i), csv('mystery.csv', 'company name,town\nA,Kochi\n'))
   const picker = await screen.findByRole('combobox', { name: /which feed is mystery\.csv/i })
-  expect(screen.queryByText(/new ·/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/ new, /)).not.toBeInTheDocument()
   await userEvent.selectOptions(picker, 'leads')
-  expect(await screen.findByText(/new ·/)).toBeInTheDocument()
+  expect(await screen.findByText(/ new, /)).toBeInTheDocument()
 })
 
 test('cancel saves nothing', async () => {
   const { dispatch, onClose } = setup()
   await userEvent.upload(screen.getByLabelText(/choose files/i), csv('t.csv', tendersCsv))
-  await screen.findByText(/new ·/)
+  await screen.findByText(/ new, /)
   await userEvent.click(screen.getByRole('button', { name: /cancel/i }))
   expect(dispatch).not.toHaveBeenCalled()
   expect(onClose).toHaveBeenCalled()
@@ -44,7 +44,7 @@ test('cancel saves nothing', async () => {
 test('confirm dispatches one replace with the merged store', async () => {
   const { dispatch } = setup()
   await userEvent.upload(screen.getByLabelText(/choose files/i), csv('t.csv', tendersCsv))
-  await screen.findByText(/new ·/)
+  await screen.findByText(/ new, /)
   await userEvent.click(screen.getByRole('button', { name: /^import 2 records/i }))
   expect(dispatch).toHaveBeenCalledTimes(1)
   const action = dispatch.mock.calls[0][0]

@@ -46,14 +46,14 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
 
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 pt-[8vh] backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="overlay-enter fixed inset-0 overscroll-contain z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 pt-[8vh] backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         className={cx(
-          'w-full rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl shadow-black/50',
+          'panel-enter w-full rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl shadow-black/50',
           size === 'sm' ? 'max-w-md' : size === 'lg' ? 'max-w-3xl' : 'max-w-xl',
         )}
       >

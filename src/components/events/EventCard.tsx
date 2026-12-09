@@ -20,16 +20,15 @@ export function EventCard({ event, now, onEdit, dispatch }: { event: EventItem; 
     <article className={cx('flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/60 p-4', past && 'opacity-70')}>
       <div className="flex items-start gap-3">
         <div className="grid w-12 shrink-0 place-items-center rounded-lg border border-zinc-800 bg-zinc-950 py-1.5 text-center">
-          <span className="text-[10px] font-medium uppercase tracking-wide text-cyan-300">{ist(event.date, { month: 'short' })}</span>
+          <span className="text-[11px] font-medium text-cyan-300">{ist(event.date, { month: 'short' })}</span>
           <span className="text-lg font-semibold leading-tight text-zinc-50 tabular-nums">{ist(event.date, { day: 'numeric' })}</span>
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-medium text-zinc-100">{event.name}</h3>
-          <p className="text-xs text-zinc-500">
-            {ist(event.date, { weekday: 'short' })}
-            {!midnight && ` · ${ist(event.date, { hour: 'numeric', minute: '2-digit' })}`}
-            {event.organizer && ` · ${event.organizer}`}
-            {!past && days >= 0 && <span className={cx('ml-1.5', days <= 3 ? 'text-amber-300' : 'text-zinc-400')}>{days === 0 ? 'today' : `in ${days}d`}</span>}
+          <p className="flex flex-wrap gap-x-2 text-xs text-zinc-500">
+            <span>{ist(event.date, { weekday: 'short' })}{!midnight && `, ${ist(event.date, { hour: 'numeric', minute: '2-digit' })}`}</span>
+            {event.organizer && <span>{event.organizer}</span>}
+            {!past && days >= 0 && <span className={days <= 3 ? 'text-amber-300' : 'text-zinc-400'}>{days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`}</span>}
           </p>
         </div>
         <button type="button" onClick={() => onEdit(event)} aria-label={`Edit ${event.name}`} className="rounded-md p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200">
@@ -91,7 +90,7 @@ export function EventCard({ event, now, onEdit, dispatch }: { event: EventItem; 
           onChange={(e) => setDraft(e.target.value)}
           aria-label={`Add checklist item to ${event.name}`}
           placeholder="Add item"
-          className="flex-1 bg-transparent py-0.5 text-xs text-zinc-300 placeholder:text-zinc-600 focus:outline-none"
+          className="flex-1 bg-transparent py-0.5 text-xs text-zinc-300 placeholder:text-zinc-600"
         />
       </form>
 

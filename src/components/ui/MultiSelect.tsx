@@ -44,7 +44,7 @@ export function MultiSelect({ label, options, value, onChange }: {
         <ChevronDown aria-hidden className="size-3.5 text-zinc-500" />
       </button>
       {open && (
-        <div id={id} role="group" aria-label={label} className="absolute left-0 z-30 mt-1 min-w-52 rounded-lg border border-zinc-800 bg-zinc-900 p-1 shadow-xl shadow-black/40">
+        <div id={id} role="group" aria-label={label} className="popover-enter origin-top-left absolute left-0 z-30 mt-1 min-w-52 rounded-lg border border-zinc-800 bg-zinc-900 p-1 shadow-xl shadow-black/40">
           {options.map((o) => (
             <label key={o} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800">
               <input type="checkbox" className="peer sr-only" checked={value.includes(o)} onChange={() => toggle(o)} />

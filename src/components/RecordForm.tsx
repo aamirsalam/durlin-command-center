@@ -124,7 +124,7 @@ export function RecordForm({ open, mode, onClose, dispatch }: { open: boolean; m
   const noun = FEED_META[feed].label.toLowerCase()
   const inputCls = (name: string) =>
     cx(
-      'mt-1 block w-full rounded-lg border bg-zinc-950 px-2.5 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-600 [color-scheme:dark] focus:outline-none',
+      'mt-1 block w-full rounded-lg border bg-zinc-950 px-2.5 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-600 [color-scheme:dark]',
       error?.field === name ? 'border-red-500/70 focus:border-red-400' : 'border-zinc-700/80 focus:border-cyan-400/60',
     )
 

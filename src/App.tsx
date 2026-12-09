@@ -39,7 +39,7 @@ export default function App() {
     <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6">
       <Header onImport={openImport} onExport={() => downloadText(exportFilename(new Date()), exportJson(store), 'application/json')} onQuickAdd={quickAdd} onReset={resetToSample} onClear={clearAll} />
       <KpiBar kpis={computeKpis(store, now)} onSelect={go} />
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 pb-4">
+      <section aria-label="Feeds">
         <FeedTabs
           active={tab}
           counts={{ tenders: store.tenders.length, leads: store.leads.length, events: store.events.length }}
