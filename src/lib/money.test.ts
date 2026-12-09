@@ -17,3 +17,7 @@ test('parseINR accepts Indian formats', () => {
   expect(parseINR(null)).toBeNull()
   expect(parseINR('abc')).toBeNaN()
 })
+
+test('formatINR treats undefined like null (I-1)', () => {
+  expect(formatINR(undefined as unknown as null)).toBe('Not disclosed')
+})

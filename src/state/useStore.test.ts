@@ -1,3 +1,4 @@
+import { StrictMode } from 'react'
 import { renderHook, act } from '@testing-library/react'
 import { useStore } from './useStore'
 import { STORAGE_KEY } from '../lib/storage'
@@ -20,4 +21,20 @@ test('does not overwrite a corrupt saved value on load', () => {
   const { result } = renderHook(() => useStore())
   expect(result.current.warning).toBeTruthy()
   expect(localStorage.getItem(STORAGE_KEY)).toBe('{broken')
+})
+
+test('StrictMode: corrupt value survives load until the user changes something (I-2)', () => {
+  localStorage.setItem(STORAGE_KEY, '{broken')
+  const { result } = renderHook(() => useStore(), { wrapper: StrictMode })
+  expect(localStorage.getItem(STORAGE_KEY)).toBe('{broken')
+  act(() => result.current.clearAll())
+  expect(localStorage.getItem(STORAGE_KEY)).not.toBe('{broken')
+})
+
+test('blocked storage: app still loads and reports the save problem (I-3)', () => {
+  vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw new DOMException('blocked', 'SecurityError') })
+  const { result } = renderHook(() => useStore())
+  expect(result.current.store.tenders.length).toBe(14)
+  expect(result.current.warning).toMatch(/blocking site storage/i)
+  expect(result.current.saveError).toBe(true)
 })

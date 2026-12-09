@@ -93,3 +93,10 @@ test('delete asks for confirmation', async () => {
   await userEvent.click(screen.getByRole('button', { name: /delete tender/i }))
   expect(dispatch).toHaveBeenCalledWith({ type: 'remove', feed: 'tenders', id: 't1' })
 })
+
+test('clearing estimated value in edit saves null, not undefined (I-1)', async () => {
+  const { dispatch } = setup({ kind: 'edit', feed: 'tenders', record: existing })
+  await userEvent.clear(screen.getByLabelText(/estimated value/i))
+  await userEvent.click(screen.getByRole('button', { name: /^save/i }))
+  expect(dispatch.mock.calls[0][0].patch.estimatedValue).toBeNull()
+})

@@ -115,7 +115,7 @@ export function RecordForm({ open, mode, onClose, dispatch }: { open: boolean; m
       dispatch({ type: 'add', feed, record: { ...newRecordDefaults(feed), ...res.record, id: newId(), createdAt: now, updatedAt: now, source: 'manual' } as AnyRecord })
     } else {
       const patch: Record<string, unknown> = { ...res.record }
-      for (const f of FIELDS[feed]) if (!(f.name in patch) && f.type !== 'bool') patch[f.name] = undefined
+      for (const f of FIELDS[feed]) if (!(f.name in patch) && f.type !== 'bool') patch[f.name] = f.type === 'money' ? null : undefined
       dispatch({ type: 'update', feed, id: mode.record.id, patch })
     }
     onClose()

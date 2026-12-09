@@ -37,3 +37,19 @@ test('saveStore reports failure instead of throwing', () => {
   expect(saveStore(s, emptyStore())).toBe(true)
   expect(JSON.parse(s.getItem(STORAGE_KEY)!)).toEqual(emptyStore())
 })
+
+test('failed backup of a corrupt value does not claim it was kept (I-2)', () => {
+  const s = fakeStorage({ [STORAGE_KEY]: '{not json' }, { failWrites: true })
+  const { warning } = loadStore(s, now)
+  expect(warning).toBeTruthy()
+  expect(warning).not.toMatch(/was kept/)
+  expect(s.getItem(STORAGE_KEY)).toBe('{not json')
+})
+
+test('storage that throws on read loads sample data with a warning (I-3)', () => {
+  const s = fakeStorage()
+  s.getItem = () => { throw new DOMException('blocked', 'SecurityError') }
+  const { store, warning } = loadStore(s, now)
+  expect(store.tenders.length).toBe(14)
+  expect(warning).toMatch(/blocking site storage/i)
+})

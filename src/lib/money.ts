@@ -4,7 +4,7 @@ const CRORE = 1e7
 const oneDecimal = (n: number) => String(Math.round(n * 10) / 10)
 
 export function formatINR(value: number | null): string {
-  if (value === null) return 'Not disclosed'
+  if (value == null) return 'Not disclosed'
   if (value >= CRORE) return `₹${oneDecimal(value / CRORE)} Cr`
   if (value >= LAKH) return `₹${oneDecimal(value / LAKH)} L`
   return `₹${value.toLocaleString('en-IN')}`
