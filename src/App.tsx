@@ -7,10 +7,11 @@ import { KpiBar } from './components/KpiBar'
 import { FeedTabs } from './components/FeedTabs'
 import { useNow } from './components/CountdownBadge'
 import { Toast } from './components/ui/Toast'
+import { TendersTab } from './components/tenders/TendersTab'
 import type { Preset, TabFilter } from './components/nav'
 
 export default function App() {
-  const { store, warning, saveError, resetToSample, clearAll } = useStore()
+  const { store, dispatch, warning, saveError, resetToSample, clearAll } = useStore()
   const now = useNow()
   const [tab, setTab] = useState<Feed>('tenders')
   const [preset, setPreset] = useState<Preset | undefined>()
@@ -35,7 +36,9 @@ export default function App() {
           search={search}
           onSearch={setSearch}
         />
-        <div className="pt-4 text-sm text-zinc-500">{preset ?? ''}</div>
+        {tab === 'tenders' && (
+          <TendersTab tenders={store.tenders} search={search} preset={preset} now={now} onEdit={() => {}} onClearPreset={() => setPreset(undefined)} dispatch={dispatch} onQuickAdd={() => {}} onImport={() => {}} />
+        )}
       </section>
       <div className="fixed bottom-4 right-4 z-40 space-y-2">
         {warningOpen && warning && <Toast message={warning} onDismiss={() => setWarningOpen(false)} />}
