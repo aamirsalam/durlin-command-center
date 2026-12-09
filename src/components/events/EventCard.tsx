@@ -105,7 +105,7 @@ export function EventCard({ event, now, onEdit, dispatch }: { event: EventItem; 
           onClick={() => dispatch({ type: 'update', feed: 'events', id: event.id, patch: { attending: !event.attending } })}
           className={cx('relative h-5 w-9 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400', event.attending ? 'bg-emerald-400' : 'bg-zinc-700')}
         >
-          <span className={cx('absolute top-0.5 size-4 rounded-full bg-white shadow transition-transform', event.attending ? 'translate-x-4.5' : 'translate-x-0.5')} />
+          <span className={cx('absolute left-0 top-0.5 size-4 rounded-full bg-white shadow transition-transform', event.attending ? 'translate-x-4.5' : 'translate-x-0.5')} />
         </button>
       </div>
     </article>
