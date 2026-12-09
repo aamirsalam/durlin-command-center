@@ -1,0 +1,111 @@
+export const PORTALS = ['Kerala e-Tenders', 'GeM', 'CPPP', 'KSUM'] as const
+export const DOMAINS = ['Application Maintenance', 'DevOps/Cloud Infrastructure', 'AI Automation', 'BI Dashboards'] as const
+export const TENDER_STATUSES = ['New', 'Subcontracting Outreach', 'Bidding', 'Passed'] as const
+export const CITIES = ['Kochi', 'Trivandrum', 'Kozhikode', 'Thrissur'] as const
+export const SIGNAL_TYPES = [
+  'DevOps/SRE Hiring',
+  'ERP Migration (Tally/Odoo)',
+  'Production Support Need',
+  'Cloud Migration',
+  'Other',
+] as const
+export const OUTREACH_STATUSES = [
+  'Not Contacted',
+  'Contacted',
+  'Replied',
+  'Meeting Scheduled',
+  'Proposal Sent',
+  'Won',
+  'Lost',
+] as const
+
+export type Portal = (typeof PORTALS)[number]
+export type Domain = (typeof DOMAINS)[number]
+export type TenderStatus = (typeof TENDER_STATUSES)[number]
+export type City = (typeof CITIES)[number]
+export type SignalType = (typeof SIGNAL_TYPES)[number]
+export type OutreachStatus = (typeof OUTREACH_STATUSES)[number]
+
+export type Feed = 'tenders' | 'leads' | 'events'
+
+export interface Base {
+  id: string
+  createdAt: string
+  updatedAt: string
+  source: 'sample' | 'manual' | 'import'
+  notes?: string
+}
+
+export interface Tender extends Base {
+  title: string
+  authority: string
+  portal: Portal
+  domain: Domain
+  estimatedValue: number | null
+  deadline: string
+  dpiitExemption: boolean
+  primeContractorMatch: boolean
+  primeContractors?: string
+  referenceNo?: string
+  url?: string
+  status: TenderStatus
+}
+
+export interface Lead extends Base {
+  company: string
+  city: City
+  signalType: SignalType
+  signalDetail?: string
+  contactName?: string
+  contactRole?: string
+  contactEmail?: string
+  contactPhone?: string
+  contactLinkedIn?: string
+  priorityScore: number
+  outreachStatus: OutreachStatus
+  meetingAt?: string
+}
+
+export interface ChecklistItem {
+  id: string
+  text: string
+  done: boolean
+}
+
+export interface EventItem extends Base {
+  name: string
+  date: string
+  endDate?: string
+  location: string
+  organizer?: string
+  targetAudience: string
+  url?: string
+  checklist: ChecklistItem[]
+  attending: boolean
+}
+
+export type AnyRecord = Tender | Lead | EventItem
+
+export interface Store {
+  version: 1
+  tenders: Tender[]
+  leads: Lead[]
+  events: EventItem[]
+  deleted: string[]
+}
+
+export const USER_OWNED: Record<Feed, string[]> = {
+  tenders: ['status', 'notes'],
+  leads: ['outreachStatus', 'meetingAt', 'notes'],
+  events: ['checklist', 'attending', 'notes'],
+}
+
+export const DEFAULT_CHECKLIST = [
+  'Research attendee list',
+  'Prepare 30-sec pitch',
+  'Print/share capability deck',
+  'Identify 3 people to meet',
+  'Follow up within 48 h',
+] as const
+
+export const newId = () => crypto.randomUUID()
