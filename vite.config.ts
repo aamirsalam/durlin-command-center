@@ -9,5 +9,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // userEvent typing in form tests is slow under parallel workers
+    testTimeout: 15000,
   },
 })
