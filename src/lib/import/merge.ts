@@ -32,7 +32,7 @@ export function matchKeys(feed: Feed, r: AnyPartial): string[] {
   return keys
 }
 
-const defaults = (feed: Feed): AnyPartial =>
+export const newRecordDefaults = (feed: Feed): AnyPartial =>
   feed === 'tenders'
     ? { status: 'New', estimatedValue: null, dpiitExemption: false, primeContractorMatch: false }
     : feed === 'leads'
@@ -80,7 +80,7 @@ export function mergeImport(store: Store, batches: ImportBatch[], now: Date): { 
           rep.skippedDeleted++
           continue
         }
-        const rec = { ...defaults(feed), id: newId(), createdAt: stamp, updatedAt: stamp, source: 'import', ...inc } as AnyRecord
+        const rec = { ...newRecordDefaults(feed), id: newId(), createdAt: stamp, updatedAt: stamp, source: 'import', ...inc } as AnyRecord
         list.push(rec)
         matchKeys(feed, rec).forEach((k) => index.set(k, list.length - 1))
         rep.added++
