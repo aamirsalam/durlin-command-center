@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { FileText, Building2, CalendarDays, Trash2 } from 'lucide-react'
 import {
   PORTALS, DOMAINS, TENDER_STATUSES, CITIES, SIGNAL_TYPES, OUTREACH_STATUSES, newId,
@@ -60,6 +60,14 @@ const FIELDS: Record<Feed, Field[]> = {
   ],
 }
 
+export const labelFor = (feed: Feed, field: string) => FIELDS[feed].find((f) => f.name === field)?.label ?? field
+
+/** Swaps the leading field name of a validation reason for its human label. */
+export const humanReason = (feed: Feed, reason: string) => {
+  const field = reason.split(' ')[0]
+  return reason.replace(field, labelFor(feed, field))
+}
+
 const FEED_META: Record<Feed, { label: string; icon: typeof FileText }> = {
   tenders: { label: 'Tender', icon: FileText },
   leads: { label: 'Lead', icon: Building2 },
@@ -89,14 +97,6 @@ export function RecordForm({ open, mode, onClose, dispatch }: { open: boolean; m
   const [confirmDelete, setConfirmDelete] = useState(false)
   const uid = useId()
 
-  useEffect(() => {
-    if (!open) return
-    const f = mode.feed ?? 'tenders'
-    setFeed(f)
-    setValues(toValues(f, mode.kind === 'edit' ? mode.record : undefined))
-    setError(null)
-  }, [open, mode])
-
   const switchFeed = (f: Feed) => {
     setFeed(f)
     setValues(toValues(f))
@@ -107,9 +107,7 @@ export function RecordForm({ open, mode, onClose, dispatch }: { open: boolean; m
     e.preventDefault()
     const res = normalizeRow(feed, values, 0)
     if (!res.ok) {
-      const field = res.reason.split(' ')[0]
-      const label = FIELDS[feed].find((f) => f.name === field)?.label ?? field
-      setError({ field, message: res.reason.replace(field, label) })
+      setError({ field: res.reason.split(' ')[0], message: humanReason(feed, res.reason) })
       return
     }
     const now = new Date().toISOString()

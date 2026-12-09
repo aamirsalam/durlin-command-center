@@ -11,6 +11,8 @@ import { TendersTab } from './components/tenders/TendersTab'
 import { LeadsTab } from './components/leads/LeadsTab'
 import { EventsTab } from './components/events/EventsTab'
 import { RecordForm, type FormMode } from './components/RecordForm'
+import { ImportDialog } from './components/ImportDialog'
+import { downloadText, exportJson, exportFilename } from './lib/download'
 import type { Preset, TabFilter } from './components/nav'
 
 export default function App() {
@@ -21,7 +23,7 @@ export default function App() {
   const [search, setSearch] = useState('')
   const [warningOpen, setWarningOpen] = useState(!!warning)
   const [form, setForm] = useState<FormMode | null>(null)
-  const [, setImportOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
 
   const go = ({ tab, preset }: TabFilter) => {
     setTab(tab)
@@ -35,7 +37,7 @@ export default function App() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6">
-      <Header onImport={openImport} onExport={() => {}} onQuickAdd={quickAdd} onReset={resetToSample} onClear={clearAll} />
+      <Header onImport={openImport} onExport={() => downloadText(exportFilename(new Date()), exportJson(store), 'application/json')} onQuickAdd={quickAdd} onReset={resetToSample} onClear={clearAll} />
       <KpiBar kpis={computeKpis(store, now)} onSelect={go} />
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 pb-4">
         <FeedTabs
@@ -49,6 +51,7 @@ export default function App() {
         {tab === 'leads' && <LeadsTab leads={store.leads} preset={preset} onEdit={edit('leads')} {...shared} />}
         {tab === 'events' && <EventsTab events={store.events} onEdit={edit('events')} {...shared} />}
       </section>
+      {importOpen && <ImportDialog open onClose={() => setImportOpen(false)} store={store} dispatch={dispatch} />}
       {form && <RecordForm open mode={form} onClose={() => setForm(null)} dispatch={dispatch} />}
       <div className="fixed bottom-4 right-4 z-40 space-y-2">
         {warningOpen && warning && <Toast message={warning} onDismiss={() => setWarningOpen(false)} />}
