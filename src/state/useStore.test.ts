@@ -38,3 +38,21 @@ test('blocked storage: app still loads and reports the save problem (I-3)', () =
   expect(result.current.warning).toMatch(/blocking site storage/i)
   expect(result.current.saveError).toBe(true)
 })
+
+test('picks up changes saved by another tab instead of overwriting them later', () => {
+  const { result } = renderHook(() => useStore())
+  const other = { version: 1, tenders: [], leads: [], events: [], deleted: ['tenders:ref:x'] }
+  act(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(other))
+    window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, newValue: JSON.stringify(other) }))
+  })
+  expect(result.current.store).toEqual(other)
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual(other)
+})
+
+test('ignores unreadable data from another tab', () => {
+  const { result } = renderHook(() => useStore())
+  const before = result.current.store
+  act(() => { window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, newValue: '{broken' })) })
+  expect(result.current.store).toBe(before)
+})

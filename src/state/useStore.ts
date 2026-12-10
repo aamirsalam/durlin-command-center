@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { Store } from '../types'
-import { loadStore, saveStore, emptyStore, BLOCKED_WARNING } from '../lib/storage'
+import { loadStore, saveStore, emptyStore, isStore, BLOCKED_WARNING, STORAGE_KEY } from '../lib/storage'
 import { buildSampleData } from '../lib/sampleData'
 import { storeReducer, type Action } from './store'
 
@@ -34,6 +34,21 @@ export function useStore() {
     if (initial.warning && !dirty.current) return
     setSaveError(!saveStore(initial.storage, store))
   }, [store, initial])
+
+  // Another tab saved: adopt its copy so our next save doesn't wipe its changes.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY || !e.newValue) return
+      try {
+        const next = JSON.parse(e.newValue)
+        if (isStore(next)) rawDispatch({ type: 'replace', store: next })
+      } catch {
+        // unreadable: keep what we have
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
 
   const resetToSample = useCallback(() => dispatch({ type: 'replace', store: buildSampleData(new Date()) }), [dispatch])
   const clearAll = useCallback(() => dispatch({ type: 'replace', store: emptyStore() }), [dispatch])

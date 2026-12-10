@@ -21,3 +21,13 @@ test('parseINR accepts Indian formats', () => {
 test('formatINR treats undefined like null (I-1)', () => {
   expect(formatINR(undefined as unknown as null)).toBe('Not disclosed')
 })
+
+test('parseINR handles portal-style amounts', () => {
+  expect(parseINR('₹45,00,000/-')).toBe(4500000)
+  expect(parseINR('Rs. 45,00,000.00/-')).toBe(4500000)
+  expect(parseINR('45 Lacs')).toBe(4500000)
+  expect(parseINR('45 lac')).toBe(4500000)
+  expect(parseINR('4,500,000')).toBe(4500000)
+  expect(parseINR('1,2,3')).toBeNaN()
+  expect(parseINR('45,00,0000')).toBeNaN()
+})

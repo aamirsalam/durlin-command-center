@@ -5,7 +5,7 @@ export const STORAGE_KEY = 'durlin-cc:v1'
 
 export const emptyStore = (): Store => ({ version: 1, tenders: [], leads: [], events: [], deleted: [] })
 
-function isStore(v: unknown): v is Store {
+export function isStore(v: unknown): v is Store {
   const s = v as Store
   return (
     !!s && s.version === 1 &&
