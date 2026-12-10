@@ -124,8 +124,8 @@ export function RecordForm({ open, mode, onClose, dispatch }: { open: boolean; m
   const noun = FEED_META[feed].label.toLowerCase()
   const inputCls = (name: string) =>
     cx(
-      'mt-1 block w-full rounded-lg border bg-zinc-950 px-2.5 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-600 [color-scheme:dark]',
-      error?.field === name ? 'border-red-500/70 focus:border-red-400' : 'border-zinc-700/80 focus:border-cyan-400/60',
+      'mt-1 block w-full rounded-lg border bg-ink-950 px-2.5 py-1.5 text-sm text-ink-100 placeholder:text-ink-500 [color-scheme:dark]',
+      error?.field === name ? 'border-rose-500/70 focus:border-rose-400' : 'border-ink-700/80 focus:border-gold-400/60',
     )
 
   return (
@@ -138,7 +138,7 @@ export function RecordForm({ open, mode, onClose, dispatch }: { open: boolean; m
         footer={
           <>
             {mode.kind === 'edit' && (
-              <Button variant="ghost" className="mr-auto text-red-300 hover:bg-red-500/10 hover:text-red-200" onClick={() => setConfirmDelete(true)}>
+              <Button variant="ghost" className="mr-auto text-rose-300 hover:bg-rose-500/10 hover:text-rose-200" onClick={() => setConfirmDelete(true)}>
                 <Trash2 aria-hidden className="size-4" />Delete
               </Button>
             )}
@@ -148,11 +148,11 @@ export function RecordForm({ open, mode, onClose, dispatch }: { open: boolean; m
         }
       >
         {mode.kind === 'add' && (
-          <div role="radiogroup" aria-label="Record type" className="mb-4 inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5">
+          <div role="radiogroup" aria-label="Record type" className="mb-4 inline-flex rounded-lg border border-ink-800 bg-ink-950 p-0.5">
             {(Object.keys(FEED_META) as Feed[]).map((f) => {
               const { label, icon: Icon } = FEED_META[f]
               return (
-                <label key={f} className={cx('flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm has-focus-visible:outline-2 has-focus-visible:outline-cyan-400', feed === f ? 'bg-zinc-800 text-zinc-50' : 'text-zinc-400 hover:text-zinc-200')}>
+                <label key={f} className={cx('flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm has-focus-visible:outline-2 has-focus-visible:outline-gold-400', feed === f ? 'bg-ink-800 text-ink-50' : 'text-ink-400 hover:text-ink-200')}>
                   <input type="radio" name={`${uid}-feed`} className="sr-only" checked={feed === f} onChange={() => switchFeed(f)} />
                   <Icon aria-hidden className="size-3.5" />{label}
                 </label>
@@ -169,15 +169,15 @@ export function RecordForm({ open, mode, onClose, dispatch }: { open: boolean; m
             const set = (v: string | boolean) => setValues((cur) => ({ ...cur, [f.name]: v }))
             if (f.type === 'bool') {
               return (
-                <label key={f.name} htmlFor={id} className="flex items-center gap-2 self-end pb-1.5 text-sm text-zinc-300">
-                  <input {...common} type="checkbox" checked={values[f.name] === true} onChange={(e) => set(e.target.checked)} className="size-4 accent-cyan-400" />
+                <label key={f.name} htmlFor={id} className="flex items-center gap-2 self-end pb-1.5 text-sm text-ink-300">
+                  <input {...common} type="checkbox" checked={values[f.name] === true} onChange={(e) => set(e.target.checked)} className="size-4 accent-gold-400" />
                   {f.label}
                 </label>
               )
             }
             return (
               <div key={f.name} className={cx(f.wide && 'sm:col-span-2')}>
-                <label htmlFor={id} className={cx('text-xs font-medium text-zinc-400', f.required && "after:ml-0.5 after:text-cyan-400 after:content-['*']")}>
+                <label htmlFor={id} className={cx('text-xs font-medium text-ink-400', f.required && "after:ml-0.5 after:text-gold-400 after:content-['*']")}>
                   {f.label}
                 </label>
                 {f.type === 'select' ? (
@@ -200,7 +200,7 @@ export function RecordForm({ open, mode, onClose, dispatch }: { open: boolean; m
                     className={inputCls(f.name)}
                   />
                 )}
-                {invalid && <p id={errId} className="mt-1 text-xs text-red-300">{error!.message}</p>}
+                {invalid && <p id={errId} className="mt-1 text-xs text-rose-300">{error!.message}</p>}
               </div>
             )
           })}

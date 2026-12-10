@@ -1,9 +1,44 @@
+@import "@fontsource-variable/fraunces/opsz.css";
 @import "@fontsource/ibm-plex-sans/400.css";
 @import "@fontsource/ibm-plex-sans/500.css";
 @import "@fontsource/ibm-plex-sans/600.css";
 @import "tailwindcss";
 
 @theme {
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --color-ink-50: oklch(0.97 0.006 200);
+  --color-ink-100: oklch(0.93 0.01 200);
+  --color-ink-200: oklch(0.87 0.014 200);
+  --color-ink-300: oklch(0.8 0.018 200);
+  --color-ink-400: oklch(0.71 0.022 200);
+  --color-ink-500: oklch(0.63 0.024 200);
+  --color-ink-600: oklch(0.5 0.026 200);
+  --color-ink-700: oklch(0.39 0.026 200);
+  --color-ink-800: oklch(0.3 0.024 200);
+  --color-ink-900: oklch(0.235 0.022 200);
+  --color-ink-950: oklch(0.185 0.02 200);
+  --color-gold-100: oklch(0.96 0.035 85);
+  --color-gold-200: oklch(0.92 0.065 85);
+  --color-gold-300: oklch(0.87 0.095 85);
+  --color-gold-400: oklch(0.82 0.115 85);
+  --color-gold-500: oklch(0.74 0.125 85);
+  --color-sea-200: oklch(0.92 0.06 170);
+  --color-sea-300: oklch(0.86 0.09 170);
+  --color-sea-400: oklch(0.79 0.11 170);
+  --color-apricot-100: oklch(0.95 0.035 55);
+  --color-apricot-200: oklch(0.9 0.065 55);
+  --color-apricot-300: oklch(0.84 0.095 55);
+  --color-apricot-400: oklch(0.77 0.125 55);
+  --color-apricot-950: oklch(0.26 0.05 55);
+  --color-rose-100: oklch(0.94 0.03 15);
+  --color-rose-200: oklch(0.88 0.06 15);
+  --color-rose-300: oklch(0.8 0.1 15);
+  --color-rose-400: oklch(0.72 0.14 15);
+  --color-rose-500: oklch(0.65 0.17 15);
+  --color-rose-950: oklch(0.25 0.06 15);
+  --color-lilac-200: oklch(0.9 0.05 295);
+  --color-lilac-300: oklch(0.83 0.08 295);
+  --color-lilac-400: oklch(0.74 0.11 295);
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -16,14 +51,57 @@ body {
   overflow-x: clip;
 }
 body {
-  @apply bg-zinc-950 font-sans text-zinc-300 antialiased;
+  @apply bg-ink-950 font-sans text-ink-300 antialiased;
   font-feature-settings: "tnum" 1;
   touch-action: manipulation;
 }
 
+/* Kasavu border: the thick-and-thin gold edge of a Kerala mundu, across the top of the page. */
+body::before {
+  content: "";
+  display: block;
+  height: 6px;
+  background: linear-gradient(to bottom, var(--color-gold-400) 0 3px, transparent 3px 4px, var(--color-gold-500) 4px 5px, transparent 5px);
+}
+
+/* KPI figures: Fraunces with lining, tabular numbers so tiles line up. */
+.kpi-figure {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-variation-settings: "opsz" 72;
+}
+
+/* Phones: the first table column stays put so the sideways scroll is obvious
+   and each row keeps its name while you reach Status. */
+@media (max-width: 639px) {
+  .sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 148px;
+    min-width: 148px;
+    max-width: 148px;
+    background-color: var(--color-ink-950);
+    box-shadow: inset -1px 0 0 var(--color-ink-700);
+  }
+  /* The last column must fit beside the pinned one when scrolled to the end. */
+  .last-col {
+    width: 1%;
+    white-space: nowrap;
+  }
+  .last-col select {
+    max-width: 150px;
+  }
+  thead .sticky-col {
+    background-color: var(--color-ink-900);
+  }
+  tr:hover .sticky-col {
+    background-color: color-mix(in oklab, var(--color-ink-800) 40%, var(--color-ink-950));
+  }
+}
+
 /* Instant, consistent keyboard focus everywhere. */
 :focus-visible {
-  outline: 2px solid var(--color-cyan-400);
+  outline: 2px solid var(--color-gold-400);
   outline-offset: 2px;
 }
 

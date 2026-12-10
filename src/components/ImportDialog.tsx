@@ -24,16 +24,16 @@ const TEMPLATE_FILES: [string, string, string][] = [
 function FeedSummary({ feed, r }: { feed: Feed; r: FeedReport }) {
   const skipped = r.invalid.length + r.skippedDeleted
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
+    <div className="rounded-lg border border-ink-800 bg-ink-950/60 px-3 py-2.5">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm font-medium text-zinc-200">{FEED_LABEL[feed]}</span>
-        <span className={cx('text-xs tabular-nums', skipped ? 'text-amber-200' : 'text-zinc-400')}>
+        <span className="text-sm font-medium text-ink-200">{FEED_LABEL[feed]}</span>
+        <span className={cx('text-xs tabular-nums', skipped ? 'text-apricot-200' : 'text-ink-400')}>
           {`${r.added} new, ${r.updated} updated, ${r.unchanged} unchanged, ${skipped} skipped`}
         </span>
       </div>
       {skipped > 0 && (
-        <details className="mt-1.5 text-xs text-zinc-400">
-          <summary className="cursor-pointer text-zinc-500 hover:text-zinc-300">Show skipped rows</summary>
+        <details className="mt-1.5 text-xs text-ink-400">
+          <summary className="cursor-pointer text-ink-500 hover:text-ink-300">Show skipped rows</summary>
           <ul className="mt-1.5 max-h-40 space-y-0.5 overflow-y-auto">
             {r.skippedDeleted > 0 && <li>{r.skippedDeleted} deleted earlier, so not added back</li>}
             {r.invalid.map((x, i) => <li key={i}>Row {x.row}: {humanReason(feed, x.reason)}</li>)}
@@ -97,13 +97,13 @@ export function ImportDialog({ open, onClose, store, dispatch }: { open: boolean
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           className={cx(
-            'flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-dashed px-4 py-7 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-cyan-400',
-            dragging ? 'border-cyan-400 bg-cyan-400/5' : 'border-zinc-700 hover:border-zinc-500',
+            'flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-dashed px-4 py-7 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-gold-400',
+            dragging ? 'border-gold-400 bg-gold-400/5' : 'border-ink-700 hover:border-ink-500',
           )}
         >
-          <UploadCloud aria-hidden className="size-6 text-cyan-300" />
-          <span className="text-sm text-zinc-200">Drop JSON or CSV files here, or <span className="text-cyan-300 underline-offset-2 hover:underline">choose files</span></span>
-          <span className="text-xs text-zinc-500">Nothing is saved until you confirm. Your statuses, notes and checklists are never overwritten.</span>
+          <UploadCloud aria-hidden className="size-6 text-gold-300" />
+          <span className="text-sm text-ink-200">Drop JSON or CSV files here, or <span className="text-gold-300 underline-offset-2 hover:underline">choose files</span></span>
+          <span className="text-xs text-ink-500">Nothing is saved until you confirm. Your statuses, notes and checklists are never overwritten.</span>
           <input id={inputId} type="file" accept=".json,.csv,application/json,text/csv" multiple className="sr-only" aria-label="Choose files" onChange={(e) => { if (e.target.files) void addFiles(e.target.files); e.target.value = '' }} />
         </label>
 
@@ -111,20 +111,20 @@ export function ImportDialog({ open, onClose, store, dispatch }: { open: boolean
           <ul className="space-y-1.5">
             {batches.map((b, i) => (
               <li key={i} className="flex flex-wrap items-center gap-2 text-xs">
-                {/\.json$/i.test(b.file) ? <FileJson aria-hidden className="size-4 text-zinc-500" /> : <FileSpreadsheet aria-hidden className="size-4 text-zinc-500" />}
-                <span className="text-zinc-300">{b.file}</span>
+                {/\.json$/i.test(b.file) ? <FileJson aria-hidden className="size-4 text-ink-500" /> : <FileSpreadsheet aria-hidden className="size-4 text-ink-500" />}
+                <span className="text-ink-300">{b.file}</span>
                 {b.error ? (
-                  <span className="flex items-center gap-1 text-red-300"><AlertCircle aria-hidden className="size-3.5" />{b.error}</span>
+                  <span className="flex items-center gap-1 text-rose-300"><AlertCircle aria-hidden className="size-3.5" />{b.error}</span>
                 ) : b.feed && !needsFeed.includes(b) ? (
-                  <span className="text-zinc-500">{FEED_LABEL[b.feed]}, {b.rows.length} row{b.rows.length === 1 ? '' : 's'}</span>
+                  <span className="text-ink-500">{FEED_LABEL[b.feed]}, {b.rows.length} row{b.rows.length === 1 ? '' : 's'}</span>
                 ) : (
-                  <label className="flex items-center gap-1.5 text-amber-200">
+                  <label className="flex items-center gap-1.5 text-apricot-200">
                     Which feed is {b.file}?
                     <select
                       aria-label={`Which feed is ${b.file}?`}
                       value={b.feed ?? ''}
                       onChange={(e) => setBatches((cur) => cur.map((x) => (x === b ? { ...x, feed: e.target.value as Feed } : x)))}
-                      className="rounded-md border border-amber-400/40 bg-zinc-900 px-1.5 py-0.5 text-xs text-zinc-200"
+                      className="rounded-md border border-apricot-400/40 bg-ink-900 px-1.5 py-0.5 text-xs text-ink-200"
                     >
                       <option value="">Choose…</option>
                       {FEEDS.map((f) => <option key={f} value={f}>{f}</option>)}
@@ -138,10 +138,10 @@ export function ImportDialog({ open, onClose, store, dispatch }: { open: boolean
 
         {result && <div className="space-y-2">{touched.map((f) => <FeedSummary key={f} feed={f} r={result.report[f]} />)}</div>}
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-zinc-800 pt-3 text-xs text-zinc-500">
+        <div className="flex flex-wrap items-center gap-2 border-t border-ink-800 pt-3 text-xs text-ink-500">
           <span>Templates for your research scripts:</span>
           {TEMPLATE_FILES.map(([name, text, mime]) => (
-            <button key={name} type="button" onClick={() => downloadText(name, text, mime)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-cyan-300 hover:bg-cyan-400/10">
+            <button key={name} type="button" onClick={() => downloadText(name, text, mime)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-gold-300 hover:bg-gold-400/10">
               <Download aria-hidden className="size-3" />{name}
             </button>
           ))}

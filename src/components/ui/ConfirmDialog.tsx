@@ -23,7 +23,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, o
         </>
       }
     >
-      <p className="text-sm text-zinc-400">{message}</p>
+      <p className="text-sm text-ink-400">{message}</p>
     </Modal>
   )
 }

@@ -31,11 +31,11 @@ export function EventsTab({ events, search, now, onEdit, dispatch, onQuickAdd, o
       {upcoming.length ? (
         <div className={grid}>{upcoming.map((e) => <EventCard key={e.id} event={e} now={now} onEdit={onEdit} dispatch={dispatch} />)}</div>
       ) : (
-        <p className="py-8 text-center text-sm text-zinc-500">{q ? 'No upcoming events match your search.' : 'No upcoming events.'}</p>
+        <p className="py-8 text-center text-sm text-ink-500">{q ? 'No upcoming events match your search.' : 'No upcoming events.'}</p>
       )}
       {past.length > 0 && (
         <div>
-          <button type="button" aria-expanded={showPast} onClick={() => setShowPast((s) => !s)} className="flex items-center gap-1 text-xs font-medium text-zinc-400 hover:text-zinc-200">
+          <button type="button" aria-expanded={showPast} onClick={() => setShowPast((s) => !s)} className="flex items-center gap-1 text-xs font-medium text-ink-400 hover:text-ink-200">
             <ChevronRight aria-hidden className={cx('size-3.5 transition-transform', showPast && 'rotate-90')} />
             Past events ({past.length})
           </button>

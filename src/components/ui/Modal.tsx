@@ -53,18 +53,18 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
         aria-modal="true"
         aria-labelledby={titleId}
         className={cx(
-          'panel-enter w-full rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl shadow-black/50',
+          'panel-enter w-full rounded-xl border border-ink-800 bg-ink-900 shadow-2xl shadow-black/50',
           size === 'sm' ? 'max-w-md' : size === 'lg' ? 'max-w-3xl' : 'max-w-xl',
         )}
       >
-        <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-3.5">
-          <h2 id={titleId} className="text-sm font-semibold text-zinc-50">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200">
+        <div className="flex items-center justify-between border-b border-ink-800 px-5 py-3.5">
+          <h2 id={titleId} className="text-sm font-semibold text-ink-50">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-1 text-ink-500 hover:bg-ink-800 hover:text-ink-200">
             <X className="size-4" />
           </button>
         </div>
         <div className="px-5 py-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-zinc-800 px-5 py-3">{footer}</div>}
+        {footer && <div className="flex justify-end gap-2 border-t border-ink-800 px-5 py-3">{footer}</div>}
       </div>
     </div>
   )

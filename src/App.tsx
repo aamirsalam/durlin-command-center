@@ -55,7 +55,7 @@ export default function App() {
       {form && <RecordForm open mode={form} onClose={() => setForm(null)} dispatch={dispatch} />}
       <div className="fixed bottom-4 right-4 z-40 space-y-2">
         {warningOpen && warning && <Toast message={warning} onDismiss={() => setWarningOpen(false)} />}
-        {saveError && <Toast tone="red" message="Couldn't save to browser storage (it may be full or blocked). Your changes are only in this tab. Export now to keep them." />}
+        {saveError && <Toast tone="danger" message="Couldn't save to browser storage (it may be full or blocked). Your changes are only in this tab. Export now to keep them." />}
       </div>
     </div>
   )

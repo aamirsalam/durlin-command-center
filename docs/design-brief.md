@@ -1,32 +1,33 @@
-# Design brief — Durlin Command Center (polish pass)
+# Design brief: Durlin Command Center (redesign, December 2026)
 
-**Product:** internal BD command center, one user (founder), daily morning triage on a laptop. Scan speed beats decoration.
-**Pattern:** app shell → header toolbar · KPI strip · tabbed data views (ui-ux-pro-max "Data-Dense Dashboard", density 8, motion 3).
-**Palette:** founder's spec kept over the tool's light/blue suggestion.
+**Product:** internal BD command center for one user (the founder). Used for a morning triage on a laptop, sometimes on a phone.
+**Pattern:** app shell: header toolbar, KPI strip, then tabbed data views (ui-ux-pro-max "Data-Dense Dashboard", density 8, motion 3).
+**Direction:** a Kerala evening. The canvas is the deep blue-green of the backwaters after sunset, and the accent is kasavu gold, the thin gold border on a Kerala mundu. This replaces the earlier neutral zinc + cyan, which read as a generic dev-tool theme. The tool suggested a light blue/amber palette; I kept dark because the founder asked for dark mode.
 
-## Tokens
-| Role | Value |
-|---|---|
-| Canvas | zinc-950 `#09090b` |
-| Surface | zinc-900/60 on canvas, 1px zinc-800 border |
-| Raised (modals, menus) | zinc-900 + shadow-black/50 |
-| Text strong / body / muted / faint | zinc-50 / zinc-300 / zinc-400 / zinc-500 (≥4.5:1 on zinc-950 for body and muted) |
-| Primary accent | cyan-400 (actions, focus ring, active tab) |
-| Positive | emerald-400 (DPIIT yes, Won, completed checklist) |
-| Urgency | amber-300/400 (≤7 days), red-300/500 (≤3 days, destructive) |
-| Partner/subcontract | violet-300 (Prime Contractor Match only) |
+## Colour tokens (src/index.css `@theme`)
+Each family keeps Tailwind's 50 to 950 steps, so classes read `bg-ink-900`, `text-gold-300`.
+
+| Family | Role | Key steps |
+|---|---|---|
+| ink (hue 200, low chroma) | canvas, surfaces, borders, text | canvas 950, surface 900, line 800, body text 300, muted 400, faint 500 (4.5:1 or better on canvas) |
+| gold (hue 85) | primary actions, focus ring, active tab, selected filters | buttons 400 with ink-950 text, text 300 |
+| sea (hue 170) | positive: DPIIT yes, Won, checklist done | 300 to 400 |
+| apricot (hue 55) | due within 7 days | 300 to 400 |
+| rose (hue 15) | due within 3 days, destructive actions | 300 to 500 |
+| lilac (hue 295) | Prime Contractor Match tag only | 200 to 400 |
+
+Colour never carries meaning alone: deadline badges show the day count, and tags carry text.
 
 ## Type
-- UI: **IBM Plex Sans** (400/500/600), numbers & codes: **IBM Plex Mono** (KPI values, money, countdowns, reference numbers). Bundled via @fontsource so it works offline.
-- Scale: 11 (table header caps, meta) · 12 (secondary) · 14 (body/table) · 15 (title) · 30 (KPI value).
-- Tabular numerals everywhere numbers line up.
+- **Fraunces** (variable, bundled): wordmark and the KPI figures only. These are the one memorable element.
+- **IBM Plex Sans** 400/500/600: everything else. Tabular figures everywhere numbers line up.
+- Scale: 11 (meta), 12 (secondary), 14 (body and table), 15 (title), 36 (KPI figure).
+- Labels are in sentence case, without tracked capitals or monospace.
 
-## Spacing & shape
-- 4px grid; card padding 16; table cell 12×10; section gap 20.
-- Radius: 6 controls, 8 inputs/buttons, 12 cards/modals.
-
-## Components
-Header toolbar · KPI tile (button) · tabs with counts · filter chips/multiselect · data table with sticky header · status select · countdown badge · event card with checklist · modal (form, confirm, import).
+## Spacing and shape
+- 4px grid; card padding 16; table cells 12 by 10; section gap 20.
+- Radius: 6 for controls, 8 for inputs and buttons, 12 for cards and modals.
+- Signature detail: a kasavu double gold rule (one thick line, one thin) at the top edge of the page.
 
 ## Motion
-120–200 ms, ease-out for enter, faster exit; transform/opacity only; `prefers-reduced-motion` disables non-essential motion. Press feedback on buttons (scale .97).
+120 to 200 ms, ease-out on enter, instant exit. Only transform and opacity animate. `prefers-reduced-motion` removes movement. Buttons scale to .97 when pressed.

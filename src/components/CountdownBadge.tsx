@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { countdown, type Tone } from '../lib/dates'
 import { Badge, type BadgeTone } from './ui/Badge'
-import { Clock } from 'lucide-react'
+import { Clock, AlarmClock } from 'lucide-react'
 
 export function useNow(intervalMs = 60_000) {
   const [now, setNow] = useState(() => new Date())
@@ -12,7 +12,7 @@ export function useNow(intervalMs = 60_000) {
   return now
 }
 
-const TONE: Record<Tone, BadgeTone> = { closed: 'muted', red: 'red', amber: 'amber', neutral: 'neutral' }
+const TONE: Record<Tone, BadgeTone> = { closed: 'muted', red: 'danger', amber: 'warning', neutral: 'neutral' }
 
 export const formatIst = (iso: string, withTime = true) =>
   new Date(iso).toLocaleString('en-IN', {
@@ -24,7 +24,7 @@ export function CountdownBadge({ deadline, now }: { deadline: string; now: Date 
   const { label, tone } = countdown(deadline, now)
   return (
     <Badge tone={TONE[tone]} title={`Deadline: ${formatIst(deadline)} IST`} className="tabular-nums">
-      {tone !== 'closed' && <Clock aria-hidden className="size-3" />}
+      {tone === 'red' ? <AlarmClock aria-hidden className="size-3" /> : tone !== 'closed' && <Clock aria-hidden className="size-3" />}
       {label}
     </Badge>
   )

@@ -42,10 +42,10 @@ export function sortTenders(tenders: Tender[], now: Date): Tender[] {
 }
 
 export const STATUS_STYLE: Record<TenderStatus, string> = {
-  New: 'text-zinc-200 border-zinc-700',
-  'Subcontracting Outreach': 'text-violet-200 border-violet-400/40 bg-violet-400/5',
-  Bidding: 'text-cyan-200 border-cyan-400/40 bg-cyan-400/5',
-  Passed: 'text-zinc-500 border-zinc-800',
+  New: 'text-ink-200 border-ink-700',
+  'Subcontracting Outreach': 'text-lilac-200 border-lilac-400/40 bg-lilac-400/5',
+  Bidding: 'text-gold-200 border-gold-400/40 bg-gold-400/5',
+  Passed: 'text-ink-500 border-ink-800',
 }
 
 export function TendersTab({ tenders, search, preset, now, onEdit, onClearPreset, dispatch, onQuickAdd, onImport }: {
@@ -73,49 +73,49 @@ export function TendersTab({ tenders, search, preset, now, onEdit, onClearPreset
         <Toggle label="Prime match only" checked={f.primeOnly} onChange={(primeOnly) => set({ primeOnly })} />
         <Toggle label="DPIIT only" checked={f.dpiitOnly} onChange={(dpiitOnly) => set({ dpiitOnly })} />
       </FilterBar>
-      <div className="overflow-x-auto rounded-lg border border-zinc-800">
+      <div className="overflow-x-auto rounded-lg border border-ink-800">
         <table className="w-full min-w-[920px] text-sm">
-          <thead className="bg-zinc-900 text-left text-xs font-medium text-zinc-400">
+          <thead className="bg-ink-900 text-left text-xs font-medium text-ink-400">
             <tr>
-              <th className="px-3 py-2 font-medium">Tender / Issuing authority</th>
+              <th className="sticky-col px-3 py-2 font-medium">Tender / Issuing authority</th>
               <th className="px-3 py-2 font-medium">Portal and domain</th>
               <th className="px-3 py-2 text-right font-medium">Est. value</th>
               <th className="px-3 py-2 font-medium">Deadline</th>
               <th className="px-3 py-2 font-medium">DPIIT</th>
-              <th className="px-3 py-2 font-medium">Status</th>
+              <th className="last-col px-3 py-2 font-medium">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-800/80">
+          <tbody className="divide-y divide-ink-800/80">
             {rows.map((t) => {
               const closed = Date.parse(t.deadline) <= now.getTime()
               return (
-                <tr key={t.id} onClick={() => onEdit(t)} className={cx('cursor-pointer transition-colors hover:bg-zinc-800/40', (closed || t.status === 'Passed') && 'opacity-60')}>
-                  <td className="max-w-[380px] px-3 py-2.5">
-                    <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(t) }} className="block text-left font-medium text-zinc-100 hover:text-cyan-300 focus-visible:text-cyan-300">
+                <tr key={t.id} onClick={() => onEdit(t)} className={cx('cursor-pointer transition-colors hover:bg-ink-800/40', (closed || t.status === 'Passed') && 'opacity-60')}>
+                  <td className="sticky-col max-w-[380px] px-3 py-2.5">
+                    <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(t) }} className="block text-left font-medium text-ink-100 hover:text-gold-300 focus-visible:text-gold-300">
                       {t.title}
                     </button>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-500">
                       <span>{t.authority}</span>
                       {t.primeContractorMatch && (
-                        <Badge tone="violet" title={t.primeContractors ? `Likely primes: ${t.primeContractors}` : 'Pitch as technical subcontractor'}>
+                        <Badge tone="partner" title={t.primeContractors ? `Likely primes: ${t.primeContractors}` : 'Pitch as technical subcontractor'}>
                           <Handshake aria-hidden className="size-3" />Prime Contractor Match
                         </Badge>
                       )}
                     </div>
                   </td>
                   <td className="px-3 py-2.5 text-xs">
-                    <div className="text-zinc-300">{t.portal}</div>
-                    <div className="text-zinc-500">{t.domain}</div>
+                    <div className="text-ink-300">{t.portal}</div>
+                    <div className="text-ink-500">{t.domain}</div>
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-zinc-200">{formatINR(t.estimatedValue)}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-ink-200">{formatINR(t.estimatedValue)}</td>
                   <td className="px-3 py-2.5"><CountdownBadge deadline={t.deadline} now={now} /></td>
-                  <td className="px-3 py-2.5">{t.dpiitExemption ? <Badge tone="emerald">Yes</Badge> : <Badge tone="muted">No</Badge>}</td>
-                  <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
+                  <td className="px-3 py-2.5">{t.dpiitExemption ? <Badge tone="positive">Yes</Badge> : <Badge tone="muted">No</Badge>}</td>
+                  <td className="last-col px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
                     <select
                       aria-label={`Status for ${t.title}`}
                       value={t.status}
                       onChange={(e) => dispatch({ type: 'update', feed: 'tenders', id: t.id, patch: { status: e.target.value as TenderStatus } })}
-                      className={cx('rounded-md border bg-zinc-900 px-2 py-1 text-xs focus-visible:border-cyan-400', STATUS_STYLE[t.status])}
+                      className={cx('rounded-md border bg-ink-900 px-2 py-1 text-xs focus-visible:border-gold-400', STATUS_STYLE[t.status])}
                     >
                       {TENDER_STATUSES.map((s) => <option key={s}>{s}</option>)}
                     </select>
@@ -124,7 +124,7 @@ export function TendersTab({ tenders, search, preset, now, onEdit, onClearPreset
               )
             })}
             {!rows.length && (
-              <tr><td colSpan={6} className="px-3 py-10 text-center text-sm text-zinc-500">No tenders match these filters.</td></tr>
+              <tr><td colSpan={6} className="px-3 py-10 text-center text-sm text-ink-500">No tenders match these filters.</td></tr>
             )}
           </tbody>
         </table>

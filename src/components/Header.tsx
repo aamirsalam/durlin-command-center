@@ -29,26 +29,26 @@ export function Header({ onImport, onExport, onQuickAdd, onReset, onClear }: {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3">
-        <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-cyan-400 to-emerald-400 text-sm font-bold text-zinc-950">D</span>
+        <span aria-hidden className="grid size-9 place-items-center rounded-lg bg-ink-900 font-display text-xl font-semibold text-gold-300 ring-1 ring-inset ring-gold-400/35">D</span>
         <div>
-          <h1 className="text-[15px] font-semibold leading-tight text-zinc-50">Durlin <span className="font-normal text-zinc-400">Command Center</span></h1>
-          <p className="text-xs text-zinc-500">Business development, Kerala</p>
+          <h1 className="flex items-baseline gap-1.5 leading-tight"><span className="font-display text-xl font-semibold text-ink-50">Durlin</span><span className="text-sm text-ink-400">Command Center</span></h1>
+          <p className="text-xs text-ink-500">Business development, Kerala</p>
         </div>
       </div>
       <div className="flex items-center gap-2">
         <Button onClick={onImport}><Upload aria-hidden className="size-4" />Import</Button>
         <Button onClick={onExport}><Download aria-hidden className="size-4" />Export</Button>
-        <Button variant="primary" onClick={onQuickAdd}><Plus aria-hidden className="size-4" />Quick Add</Button>
+        <Button variant="primary" onClick={onQuickAdd}><Plus aria-hidden className="size-4" />Quick add</Button>
         <div ref={menuRef} className="relative">
           <Button variant="ghost" aria-label="More actions" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)} className="px-2">
             <MoreHorizontal className="size-4" />
           </Button>
           {menu && (
-            <div role="menu" className="popover-enter origin-top-right absolute right-0 z-30 mt-1 w-52 rounded-lg border border-zinc-800 bg-zinc-900 p-1 shadow-xl shadow-black/40">
-              <button role="menuitem" type="button" onClick={() => { setMenu(false); setConfirm('reset') }} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800">
+            <div role="menu" className="popover-enter origin-top-right absolute right-0 z-30 mt-1 w-52 rounded-lg border border-ink-800 bg-ink-900 p-1 shadow-xl shadow-black/40">
+              <button role="menuitem" type="button" onClick={() => { setMenu(false); setConfirm('reset') }} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-300 hover:bg-ink-800">
                 <RotateCcw aria-hidden className="size-4" />Reset to sample data
               </button>
-              <button role="menuitem" type="button" onClick={() => { setMenu(false); setConfirm('clear') }} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-red-300 hover:bg-red-500/10">
+              <button role="menuitem" type="button" onClick={() => { setMenu(false); setConfirm('clear') }} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-rose-300 hover:bg-rose-500/10">
                 <Trash2 aria-hidden className="size-4" />Clear all data
               </button>
             </div>
