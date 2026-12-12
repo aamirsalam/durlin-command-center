@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { Upload, Download, Plus, MoreHorizontal, RotateCcw, Trash2 } from 'lucide-react'
+import { Upload, Download, Plus, MoreHorizontal, RotateCcw, Trash2, LogOut } from 'lucide-react'
 import { Button } from './ui/Button'
 import { ConfirmDialog } from './ui/ConfirmDialog'
+import { SyncControl } from './SyncControl'
+import type { CloudSync } from '../state/useCloudSync'
 
-export function Header({ onImport, onExport, onQuickAdd, onReset, onClear }: {
+export function Header({ onImport, onExport, onQuickAdd, onReset, onClear, sync }: {
   onImport: () => void
   onExport: () => void
   onQuickAdd: () => void
   onReset: () => void
   onClear: () => void
+  sync: CloudSync
 }) {
   const [menu, setMenu] = useState(false)
   const [confirm, setConfirm] = useState<'reset' | 'clear' | null>(null)
@@ -35,7 +38,8 @@ export function Header({ onImport, onExport, onQuickAdd, onReset, onClear }: {
           <p className="text-xs text-ink-500">Business development, Kerala</p>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <SyncControl sync={sync} />
         <Button onClick={onImport}><Upload aria-hidden className="size-4" />Import</Button>
         <Button onClick={onExport}><Download aria-hidden className="size-4" />Export</Button>
         <Button variant="primary" onClick={onQuickAdd}><Plus aria-hidden className="size-4" />Quick add</Button>
@@ -51,6 +55,11 @@ export function Header({ onImport, onExport, onQuickAdd, onReset, onClear }: {
               <button role="menuitem" type="button" onClick={() => { setMenu(false); setConfirm('clear') }} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-rose-300 hover:bg-rose-500/10">
                 <Trash2 aria-hidden className="size-4" />Clear all data
               </button>
+              {sync.email && (
+                <button role="menuitem" type="button" onClick={() => { setMenu(false); sync.signOut() }} className="flex w-full items-center gap-2 rounded-md border-t border-ink-800 px-2 py-1.5 text-left text-sm text-ink-300 hover:bg-ink-800">
+                  <LogOut aria-hidden className="size-4 shrink-0" /><span className="min-w-0 truncate" title={sync.email}>Sign out {sync.email}</span>
+                </button>
+              )}
             </div>
           )}
         </div>

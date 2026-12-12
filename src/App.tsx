@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Feed, AnyRecord } from './types'
 import { useStore } from './state/useStore'
+import { useCloudSync } from './state/useCloudSync'
 import { computeKpis } from './lib/kpis'
 import { Header } from './components/Header'
 import { KpiBar } from './components/KpiBar'
@@ -17,6 +18,7 @@ import type { Preset, TabFilter } from './components/nav'
 
 export default function App() {
   const { store, dispatch, warning, saveError, resetToSample, clearAll } = useStore()
+  const sync = useCloudSync(store, dispatch)
   const now = useNow()
   const [tab, setTab] = useState<Feed>('tenders')
   const [preset, setPreset] = useState<Preset | undefined>()
@@ -37,7 +39,7 @@ export default function App() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6">
-      <Header onImport={openImport} onExport={() => downloadText(exportFilename(new Date()), exportJson(store), 'application/json')} onQuickAdd={quickAdd} onReset={resetToSample} onClear={clearAll} />
+      <Header onImport={openImport} onExport={() => downloadText(exportFilename(new Date()), exportJson(store), 'application/json')} onQuickAdd={quickAdd} onReset={resetToSample} onClear={clearAll} sync={sync} />
       <KpiBar kpis={computeKpis(store, now)} onSelect={go} />
       <section aria-label="Feeds">
         <FeedTabs
