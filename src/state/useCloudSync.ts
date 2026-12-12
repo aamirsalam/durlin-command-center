@@ -116,7 +116,8 @@ export function useCloudSync(store: Store, dispatch: (a: Action) => void) {
 
   const signIn = useCallback(async (email: string) => {
     const { error } = await supabase!.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } })
-    return error ? message(error) : undefined
+    if (!error) return undefined
+    return /rate limit/i.test(error.message) ? 'Too many sign-in emails. Try again in about an hour.' : message(error)
   }, [])
   const signOut = useCallback(() => void supabase?.auth.signOut(), [])
   const retry = useCallback(() => setRetries((n) => n + 1), [])
