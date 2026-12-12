@@ -7,6 +7,10 @@ create table if not exists public.dashboards (
   updated_at timestamptz not null default now()
 );
 
+-- Newer Supabase projects don't grant table access to API roles automatically.
+-- Signed-in users get read and write; row level security below limits them to their own row.
+grant select, insert, update on public.dashboards to authenticated;
+
 -- Row level security: each user can only read and write their own row.
 alter table public.dashboards enable row level security;
 
