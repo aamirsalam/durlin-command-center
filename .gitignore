@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 .superpowers
+
+.vercel
+.env*.local
