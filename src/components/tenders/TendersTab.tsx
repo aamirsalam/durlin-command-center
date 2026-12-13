@@ -7,6 +7,7 @@ import { isActiveTender, isDueWithinWeek } from '../../lib/kpis'
 import { formatINR } from '../../lib/money'
 import { CountdownBadge } from '../CountdownBadge'
 import { Badge } from '../ui/Badge'
+import { AutoFoundBadge } from '../AutoFoundBadge'
 import { MultiSelect } from '../ui/MultiSelect'
 import { FilterBar, Toggle } from '../ui/FilterBar'
 import { EmptyState } from '../ui/EmptyState'
@@ -96,6 +97,10 @@ export function TendersTab({ tenders, search, preset, now, onEdit, onClearPreset
                     </button>
                     <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-500">
                       <span>{t.authority}</span>
+                      {t.source === 'auto' && <AutoFoundBadge />}
+                      {t.source === 'auto' && t.url && (
+                        <a href={t.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} aria-label={`Source for ${t.title}`} className="text-gold-300 hover:underline">Source</a>
+                      )}
                       {t.primeContractorMatch && (
                         <Badge tone="partner" title={t.primeContractors ? `Likely primes: ${t.primeContractors}` : 'Pitch as technical subcontractor'}>
                           <Handshake aria-hidden className="size-3" />Prime Contractor Match

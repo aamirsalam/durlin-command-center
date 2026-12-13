@@ -25,7 +25,7 @@ const en = (values: readonly string[]): Kind => ({ t: 'enum', values })
 
 const COMMON: Record<string, Field> = {
   id: str, createdAt: str, updatedAt: str, notes: str,
-  source: en(['sample', 'manual', 'import']),
+  source: en(['sample', 'manual', 'import', 'auto']),
 }
 
 const SCHEMA: Record<Feed, Record<string, Field>> = {

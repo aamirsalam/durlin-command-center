@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Store } from '../types'
 import { isStore } from './storage'
+import type { InboxRow } from './inbox'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -21,5 +22,18 @@ export async function pushCloud(userId: string, store: Store): Promise<void> {
   const { error } = await supabase!
     .from('dashboards')
     .upsert({ user_id: userId, data: store, updated_at: new Date().toISOString() })
+  if (error) throw error
+}
+
+/** Unread suggestions from the daily search agent. Row level security limits this to the signed-in user. */
+export async function fetchInbox(): Promise<InboxRow[]> {
+  const { data, error } = await supabase!.from('inbox').select('id, feed, item').order('id').limit(500)
+  if (error) throw error
+  return data as InboxRow[]
+}
+
+export async function markInboxUsed(ids: number[]): Promise<void> {
+  if (!ids.length) return
+  const { error } = await supabase!.from('inbox').delete().in('id', ids)
   if (error) throw error
 }

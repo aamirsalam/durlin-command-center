@@ -13,9 +13,10 @@ test('counts and source', () => {
 })
 
 test('covers every portal, domain and city', () => {
-  for (const p of PORTALS) expect(s.tenders.some((t) => t.portal === p)).toBe(true)
+  // The catch-all values exist for imported and auto-found items; the sample doesn't need them.
+  for (const p of PORTALS.filter((x) => x !== 'Other government')) expect(s.tenders.some((t) => t.portal === p)).toBe(true)
   for (const d of DOMAINS) expect(s.tenders.some((t) => t.domain === d)).toBe(true)
-  for (const c of CITIES) expect(s.leads.some((l) => l.city === c)).toBe(true)
+  for (const c of CITIES.filter((x) => x !== 'Other')) expect(s.leads.some((l) => l.city === c)).toBe(true)
 })
 
 test('deadline spread makes countdowns live', () => {

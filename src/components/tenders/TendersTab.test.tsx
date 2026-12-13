@@ -55,3 +55,10 @@ test('empty state offers Quick Add and Import', () => {
   expect(screen.getByRole('button', { name: /quick add/i })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: /import/i })).toBeInTheDocument()
 })
+
+test('a tender from the daily search is tagged and links to its source', () => {
+  const auto = t({ id: 'z', title: 'Cloud hosting', source: 'auto', url: 'https://etenders.kerala.gov.in/x' })
+  render(<TendersTab tenders={[auto]} search="" now={now} onEdit={() => {}} onClearPreset={() => {}} dispatch={() => {}} onQuickAdd={() => {}} onImport={() => {}} />)
+  expect(screen.getByText('Auto-found')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Source for Cloud hosting' })).toHaveAttribute('href', 'https://etenders.kerala.gov.in/x')
+})

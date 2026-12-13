@@ -3,6 +3,7 @@ import { MapPin, Users, Pencil, X, Plus, ExternalLink } from 'lucide-react'
 import { newId } from '../../types'
 import type { EventItem, ChecklistItem } from '../../types'
 import type { Action } from '../../state/store'
+import { AutoFoundBadge } from '../AutoFoundBadge'
 import { cx } from '../ui/cx'
 
 const ist = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', ...o })
@@ -25,6 +26,7 @@ export function EventCard({ event, now, onEdit, dispatch }: { event: EventItem; 
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-medium text-ink-100">{event.name}</h3>
+          {event.source === 'auto' && <AutoFoundBadge />}
           <p className="flex flex-wrap gap-x-2 text-xs text-ink-500">
             <span>{ist(event.date, { weekday: 'short' })}{!midnight && `, ${ist(event.date, { hour: 'numeric', minute: '2-digit' })}`}</span>
             {event.organizer && <span>{event.organizer}</span>}

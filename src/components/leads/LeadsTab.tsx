@@ -12,6 +12,7 @@ import { EmptyState } from '../ui/EmptyState'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { cx } from '../ui/cx'
+import { AutoFoundBadge } from '../AutoFoundBadge'
 import { PRESET_LABELS, type Preset } from '../nav'
 
 export interface LeadFilters { cities: string[]; signals: string[]; statuses: string[] }
@@ -104,7 +105,7 @@ export function LeadsTab({ leads, search, preset, now, onEdit, onClearPreset, di
                   <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(l) }} className="block text-left font-medium text-ink-100 hover:text-gold-300 focus-visible:text-gold-300">
                     {l.company}
                   </button>
-                  <div className="text-xs text-ink-500">{l.city}</div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-500">{l.city}{l.source === 'auto' && <AutoFoundBadge />}</div>
                 </td>
                 <td className="max-w-[320px] px-3 py-2.5 text-xs">
                   <div className="text-ink-300">{l.signalType}</div>

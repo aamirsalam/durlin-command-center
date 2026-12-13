@@ -1,7 +1,7 @@
-export const PORTALS = ['Kerala e-Tenders', 'GeM', 'CPPP', 'KSUM'] as const
+export const PORTALS = ['Kerala e-Tenders', 'GeM', 'CPPP', 'KSUM', 'Other government'] as const
 export const DOMAINS = ['Application Maintenance', 'DevOps/Cloud Infrastructure', 'AI Automation', 'BI Dashboards'] as const
 export const TENDER_STATUSES = ['New', 'Subcontracting Outreach', 'Bidding', 'Passed'] as const
-export const CITIES = ['Kochi', 'Trivandrum', 'Kozhikode', 'Thrissur'] as const
+export const CITIES = ['Kochi', 'Trivandrum', 'Kozhikode', 'Thrissur', 'Other'] as const
 export const SIGNAL_TYPES = [
   'DevOps/SRE Hiring',
   'ERP Migration (Tally/Odoo)',
@@ -32,7 +32,8 @@ export interface Base {
   id: string
   createdAt: string
   updatedAt: string
-  source: 'sample' | 'manual' | 'import'
+  /** 'auto' = found by the daily search agent */
+  source: 'sample' | 'manual' | 'import' | 'auto'
   notes?: string
 }
 

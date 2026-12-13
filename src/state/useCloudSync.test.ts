@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react'
 import { renderHook, waitFor, act } from '@testing-library/react'
-import type { Action } from './store'
+import { storeReducer, type Action } from './store'
 import { emptyStore } from '../lib/storage'
 import type { Store } from '../types'
 
-const cloud = vi.hoisted(() => ({ row: null as Store | null, pushed: [] as Store[] }))
+const cloud = vi.hoisted(() => ({ row: null as Store | null, pushed: [] as Store[], inbox: [] as { id: number; feed: string; item: Record<string, unknown> }[], used: [] as number[][] }))
 
 vi.mock('../lib/cloud', () => ({
   UNSYNCED_KEY: 'durlin-cc:unsynced',
@@ -16,6 +16,11 @@ vi.mock('../lib/cloud', () => ({
   },
   fetchCloud: async () => cloud.row,
   pushCloud: async (_id: string, s: Store) => void cloud.pushed.push(s),
+  fetchInbox: async () => cloud.inbox,
+  markInboxUsed: async (ids: number[]) => {
+    cloud.used.push(ids)
+    cloud.inbox = cloud.inbox.filter((r) => !ids.includes(r.id))
+  },
 }))
 
 const { useCloudSync } = await import('./useCloudSync')
@@ -27,10 +32,8 @@ function setup(initial: Store) {
   const hook = renderHook(() => {
     const [store, setStore] = useState(initial)
     const dispatch = useCallback((a: Action) => {
-      if (a.type === 'replace') {
-        replaced.push(a.store)
-        setStore(a.store)
-      }
+      if (a.type === 'replace') replaced.push(a.store)
+      setStore((s) => storeReducer(s, a, new Date()))
     }, [])
     return { sync: useCloudSync(store, dispatch), setStore }
   })
@@ -40,6 +43,8 @@ function setup(initial: Store) {
 beforeEach(() => {
   cloud.row = null
   cloud.pushed = []
+  cloud.inbox = []
+  cloud.used = []
   localStorage.clear()
 })
 
@@ -81,4 +86,15 @@ test('a change after loading is pushed once edits pause', async () => {
   expect(cloud.pushed).toHaveLength(2)
   expect(result.current.sync.status).toBe('synced')
   expect(localStorage.getItem('durlin-cc:unsynced')).toBeNull()
+})
+
+test('items the daily search found are added after sign-in, saved, and cleared from the inbox', async () => {
+  cloud.row = withTender('cloud')
+  cloud.inbox = [{ id: 7, feed: 'events', item: { name: 'Huddle Global', date: '2027-01-20', location: 'Trivandrum', targetAudience: 'Startups' } }]
+  const { result } = setup(withTender('local'))
+  await waitFor(() => expect(result.current.sync.found).toBe(1))
+  await act(() => new Promise((r) => setTimeout(r, 900)))
+  expect(cloud.used).toEqual([[7]])
+  expect(cloud.pushed.at(-1)?.events).toMatchObject([{ name: 'Huddle Global', source: 'auto' }])
+  expect(result.current.sync.status).toBe('synced')
 })

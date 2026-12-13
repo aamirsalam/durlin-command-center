@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Store } from '../types'
 import type { Action } from './store'
-import { supabase, fetchCloud, pushCloud, UNSYNCED_KEY } from '../lib/cloud'
+import { supabase, fetchCloud, pushCloud, fetchInbox, markInboxUsed, UNSYNCED_KEY } from '../lib/cloud'
+import { applyInbox } from '../lib/inbox'
 
 export type SyncStatus = 'off' | 'signed-out' | 'loading' | 'synced' | 'saving' | 'error'
 
@@ -37,6 +38,8 @@ export function useCloudSync(store: Store, dispatch: (a: Action) => void) {
   const [error, setError] = useState<string>()
   const [ready, setReady] = useState(false)
   const [retries, setRetries] = useState(0)
+  // How many new items the daily search added this session.
+  const [found, setFound] = useState(0)
   // JSON of what the cloud holds, so unchanged stores are never re-sent.
   const synced = useRef<string | null>(null)
   const latest = useRef(store)
@@ -114,6 +117,33 @@ export function useCloudSync(store: Store, dispatch: (a: Action) => void) {
     return () => clearTimeout(timer)
   }, [store, userId, ready])
 
+  // Pull the daily search's suggestions once the cloud copy is loaded, and again whenever the tab comes back into view.
+  useEffect(() => {
+    if (!userId || !ready) return
+    let busy = false
+    const check = async () => {
+      if (busy || document.visibilityState === 'hidden') return
+      busy = true
+      try {
+        const rows = await fetchInbox()
+        if (rows.length) {
+          const { added } = applyInbox(latest.current, rows, new Date())
+          dispatch({ type: 'inbox', rows })
+          if (added) setFound((n) => n + added)
+          // Cleared even if the save below fails: the items are in the browser copy, which pushes on the next change.
+          await markInboxUsed(rows.map((r) => r.id))
+        }
+      } catch {
+        // The inbox is a nice-to-have; a failed check retries next time the tab is opened.
+      } finally {
+        busy = false
+      }
+    }
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [userId, ready, dispatch])
+
   const signIn = useCallback(async (email: string) => {
     const { error } = await supabase!.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } })
     if (!error) return undefined
@@ -122,7 +152,7 @@ export function useCloudSync(store: Store, dispatch: (a: Action) => void) {
   const signOut = useCallback(() => void supabase?.auth.signOut(), [])
   const retry = useCallback(() => setRetries((n) => n + 1), [])
 
-  return { status, error, email: user?.email, signIn, signOut, retry }
+  return { status, error, email: user?.email, found, signIn, signOut, retry }
 }
 
 export type CloudSync = ReturnType<typeof useCloudSync>

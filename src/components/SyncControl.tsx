@@ -36,6 +36,7 @@ export function SyncControl({ sync }: { sync: CloudSync }) {
     <span role="status" title={sync.email ? `Signed in as ${sync.email}` : undefined} className={`inline-flex shrink-0 items-center gap-1.5 px-1 text-xs ${tone}`}>
       <Icon aria-hidden className={`size-4 ${spin ? 'motion-safe:animate-spin' : ''}`} />
       {label}
+      {sync.found > 0 && <span className="text-ink-300">, {sync.found} new from daily search</span>}
     </span>
   )
 }
