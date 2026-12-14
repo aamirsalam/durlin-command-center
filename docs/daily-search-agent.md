@@ -25,6 +25,18 @@ Your job: find new, real, open opportunities and add them to the dashboard's inb
 2. **Events**. Upcoming startup, tech, government-IT and industry events in Kerala (and major Indian ones worth travelling to): KSUM, Technopark, Infopark, Cyberpark, TiE Kerala, NASSCOM, government IT summits.
 3. **Leads**. Companies with a visible signal that they need Durlin's services: recently won a large government IT tender (a prime that may need subcontractors), hiring DevOps/SRE, migrating ERP or to the cloud, or announcing a project needing production support. Kerala-based first.
 
+## How to search
+
+Take your time: plan on 20 to 40 searches and page reads. A one-minute run is too shallow.
+
+- Open the portals' own listing pages directly, not only search results: the Kerala e-Tenders latest/active tender lists, the CPPP latest active tenders list, GeM bids, the Kerala State IT Mission tenders page, and the tender pages of Keltron, C-DIT, KSEB, Kerala Water Authority, KSUM and Kerala government departments.
+- Tender aggregators (tenderdetail.com, tendertiger, bidassist, tenderfiles and similar) are good for finding tenders. Open the detail page to confirm the authority, the deadline and the scope. If the official page cannot be reached, use the aggregator detail page as `url` and say so in `notes`.
+- Central government and other states' IT tenders are welcome if the work can be delivered remotely from Kerala; use portal `Other government`, or `CPPP`/`GeM` where they are listed.
+- Skip goods-only purchases (laptops, phones, printers) unless they include software, setup or support services.
+- Skip tenders closing within 3 days; there is no time to bid.
+- For events, check KSUM, Technopark, Infopark, Cyberpark, TiE Kerala and NASSCOM event pages.
+- For leads, look at recent tender award news, company press releases and job posts on company career pages, not only job boards.
+
 Use web search and fetch pages to confirm each item. Never invent a tender, event, company, date, amount, contact or link. If a page is behind a CAPTCHA or login, skip it. Leave out any field you cannot confirm (except the required ones; if a required field is unknown, skip the item).
 
 Aim for quality over quantity: usually 3 to 15 items a day. Zero is fine on a quiet day.
