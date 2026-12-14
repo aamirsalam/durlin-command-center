@@ -17,7 +17,7 @@ import { downloadText, exportJson, exportFilename } from './lib/download'
 import type { Preset, TabFilter } from './components/nav'
 
 export default function App() {
-  const { store, dispatch, warning, saveError, resetToSample, clearAll } = useStore()
+  const { store, dispatch, warning, saveError, resetToSample, clearAll, removeSample } = useStore()
   const sync = useCloudSync(store, dispatch)
   const now = useNow()
   const [tab, setTab] = useState<Feed>('tenders')
@@ -39,7 +39,7 @@ export default function App() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6">
-      <Header onImport={openImport} onExport={() => downloadText(exportFilename(new Date()), exportJson(store), 'application/json')} onQuickAdd={quickAdd} onReset={resetToSample} onClear={clearAll} sync={sync} />
+      <Header onImport={openImport} onExport={() => downloadText(exportFilename(new Date()), exportJson(store), 'application/json')} onQuickAdd={quickAdd} onReset={resetToSample} onClear={clearAll} onRemoveSample={removeSample} sync={sync} />
       <KpiBar kpis={computeKpis(store, now)} onSelect={go} />
       <section aria-label="Feeds">
         <FeedTabs

@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { Upload, Download, Plus, MoreHorizontal, RotateCcw, Trash2, LogOut } from 'lucide-react'
+import { Upload, Download, Plus, MoreHorizontal, RotateCcw, Trash2, LogOut, Eraser } from 'lucide-react'
 import { Button } from './ui/Button'
 import { ConfirmDialog } from './ui/ConfirmDialog'
 import { SyncControl } from './SyncControl'
 import type { CloudSync } from '../state/useCloudSync'
 
-export function Header({ onImport, onExport, onQuickAdd, onReset, onClear, sync }: {
+export function Header({ onImport, onExport, onQuickAdd, onReset, onClear, onRemoveSample, sync }: {
   onImport: () => void
   onExport: () => void
   onQuickAdd: () => void
   onReset: () => void
   onClear: () => void
+  onRemoveSample: () => void
   sync: CloudSync
 }) {
   const [menu, setMenu] = useState(false)
-  const [confirm, setConfirm] = useState<'reset' | 'clear' | null>(null)
+  const [confirm, setConfirm] = useState<'sample' | 'reset' | 'clear' | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -49,6 +50,9 @@ export function Header({ onImport, onExport, onQuickAdd, onReset, onClear, sync 
           </Button>
           {menu && (
             <div role="menu" className="popover-enter origin-top-right absolute right-0 z-30 mt-1 w-52 rounded-lg border border-ink-800 bg-ink-900 p-1 shadow-xl shadow-black/40">
+              <button role="menuitem" type="button" onClick={() => { setMenu(false); setConfirm('sample') }} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-300 hover:bg-ink-800">
+                <Eraser aria-hidden className="size-4" />Remove sample data
+              </button>
               <button role="menuitem" type="button" onClick={() => { setMenu(false); setConfirm('reset') }} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-300 hover:bg-ink-800">
                 <RotateCcw aria-hidden className="size-4" />Reset to sample data
               </button>
@@ -64,6 +68,14 @@ export function Header({ onImport, onExport, onQuickAdd, onReset, onClear, sync 
           )}
         </div>
       </div>
+      <ConfirmDialog
+        open={confirm === 'sample'}
+        title="Remove sample data?"
+        message="This deletes the sample tenders, leads and events that came with the app. Everything you added, imported or the daily search found stays."
+        confirmLabel="Remove sample data"
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => { setConfirm(null); onRemoveSample() }}
+      />
       <ConfirmDialog
         open={confirm === 'reset'}
         title="Reset to sample data?"

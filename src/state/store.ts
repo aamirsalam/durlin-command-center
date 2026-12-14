@@ -9,6 +9,7 @@ export type Action =
   | { type: 'remove'; feed: Feed; id: string }
   | { type: 'replace'; store: Store }
   | { type: 'inbox'; rows: InboxRow[] }
+  | { type: 'removeSample' }
 
 export function storeReducer(state: Store, action: Action, now: Date): Store {
   switch (action.type) {
@@ -16,6 +17,13 @@ export function storeReducer(state: Store, action: Action, now: Date): Store {
       return action.store
     case 'inbox':
       return applyInbox(state, action.rows, now).store
+    case 'removeSample':
+      return {
+        ...state,
+        tenders: state.tenders.filter((r) => r.source !== 'sample'),
+        leads: state.leads.filter((r) => r.source !== 'sample'),
+        events: state.events.filter((r) => r.source !== 'sample'),
+      }
     case 'add':
       return { ...state, [action.feed]: [...state[action.feed], action.record] }
     case 'update':

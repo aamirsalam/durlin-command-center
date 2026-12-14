@@ -53,5 +53,6 @@ export function useStore() {
   const resetToSample = useCallback(() => dispatch({ type: 'replace', store: buildSampleData(new Date()) }), [dispatch])
   const clearAll = useCallback(() => dispatch({ type: 'replace', store: emptyStore() }), [dispatch])
 
-  return { store, dispatch, warning: initial.warning, saveError, resetToSample, clearAll }
+  const removeSample = useCallback(() => dispatch({ type: 'removeSample' }), [dispatch])
+  return { store, dispatch, warning: initial.warning, saveError, resetToSample, clearAll, removeSample }
 }

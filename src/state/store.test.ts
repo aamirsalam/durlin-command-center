@@ -26,3 +26,12 @@ test('remove deletes the record and remembers its match keys', () => {
 test('replace swaps the whole store', () => {
   expect(storeReducer(withTender, { type: 'replace', store: emptyStore() }, now)).toEqual(emptyStore())
 })
+
+test('removeSample drops sample records and keeps the rest', () => {
+  const sample = { ...tender, id: 's1', source: 'sample' } as Tender
+  const auto = { ...tender, id: 'a1', source: 'auto' } as Tender
+  const start: Store = { ...emptyStore(), tenders: [sample, tender, auto], deleted: ['x'] }
+  const s = storeReducer(start, { type: 'removeSample' }, now)
+  expect(s.tenders.map((t) => t.id)).toEqual(['t1', 'a1'])
+  expect(s.deleted).toEqual(['x'])
+})
