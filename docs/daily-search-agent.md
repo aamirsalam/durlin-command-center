@@ -42,7 +42,7 @@ Your job: find new, real, open opportunities and add them to the dashboard's inb
 
 Take your time: plan on 20 to 40 searches and page reads. A one-minute run is too shallow.
 
-- Read pages with the Firecrawl tools. For government portals that refuse or drop the connection (Kerala e-Tenders and other NIC `nicgep` portals, CPPP), retry `firecrawl_scrape` once with `proxy: "stealth"`, `location: {"country": "IN"}` and `maxAge: 0`. If it still fails, move on to aggregators; do not keep retrying.
+- Read pages with the Firecrawl tools. Government portals (Kerala e-Tenders and other NIC `nicgep` portals, CPPP) often refuse automated reads. Try each once with a normal fetch; if it is refused, move on to aggregators. Never use stealth proxies or other ways around a site's blocking.
 - Open the portals' own listing pages directly, not only search results: the Kerala e-Tenders latest/active tender lists, the CPPP latest active tenders list, GeM bids, the Kerala State IT Mission tenders page, and the tender pages of Keltron, C-DIT, KSEB, Kerala Water Authority, KSUM and Kerala government departments.
 - Tender aggregators (tenderdetail.com, tendertiger, bidassist, tenderfiles and similar) are good for finding tenders. Open the detail page to confirm the authority, the deadline and the scope. If the official page cannot be reached, use the aggregator detail page as `url` and say so in `notes`.
 - Central government and other states' IT tenders are welcome if the work can be delivered remotely from Kerala; use portal `Other government`, or `CPPP`/`GeM` where they are listed.
