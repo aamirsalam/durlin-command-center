@@ -59,3 +59,15 @@ export function countdown(deadlineIso: string, now: Date): { label: string; tone
   if (hours <= 7 * 24) return { label: `${days}d`, tone: 'amber' }
   return { label: `${days}d`, tone: 'neutral' }
 }
+
+/** True once the event's last day is over in IST. An event today is never past, even one saved without a time. */
+export const isEventPast = (e: { date: string; endDate?: string }, now: Date) =>
+  istDate(e.endDate ?? e.date) < istDate(now.toISOString())
+
+/** How far off an upcoming event is, in IST calendar days. */
+export function eventTiming(e: { date: string; endDate?: string }, now: Date): { label: string; soon: boolean } | null {
+  if (isEventPast(e, now)) return null
+  const days = Math.round((Date.parse(istDate(e.date)) - Date.parse(istDate(now.toISOString()))) / 86_400_000)
+  const label = days < 0 ? 'On now' : days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`
+  return { label, soon: days <= 3 }
+}

@@ -35,13 +35,14 @@ test('an item you deleted does not come back', () => {
   expect(again.used).toEqual([2])
 })
 
-test('items the dashboard cannot read are marked used and skipped, the rest still go in', () => {
+test('items the dashboard cannot read stay in the inbox with a reason, the rest still go in', () => {
   const bad = row(1, 'tenders', { ...tender, portal: 'Somewhere' })
   const odd = { id: 2, feed: 'memes', item: {} } as unknown as InboxRow
   const good = row(3, 'events', { name: 'Huddle Global', date: '2027-01-20', location: 'Trivandrum', targetAudience: 'Startups, investors' })
-  const { store, added, used } = applyInbox(emptyStore(), [bad, odd, good], NOW)
+  const { store, added, used, unread } = applyInbox(emptyStore(), [bad, odd, good], NOW)
   expect(added).toBe(1)
-  expect(used).toEqual([1, 2, 3])
+  expect(used).toEqual([3])
+  expect(unread).toMatchObject([{ id: 1, label: tender.title, reason: expect.stringContaining('portal') }, { id: 2 }])
   expect(store.events[0]).toMatchObject({ name: 'Huddle Global', source: 'auto', attending: false })
 })
 
@@ -50,4 +51,18 @@ test('the inbox cannot overwrite your status or notes on an existing record', ()
   const mine = { ...first, tenders: [{ ...first.tenders[0], status: 'Bidding' as const, notes: 'call Keltron' }] }
   const { store } = applyInbox(mine, [row(2, 'tenders', { ...tender, status: 'Passed', notes: 'x', source: 'manual' })], NOW)
   expect(store.tenders[0]).toMatchObject({ status: 'Bidding', notes: 'call Keltron', source: 'auto' })
+})
+
+test('reading the same row twice, or on two devices, gives one record with one id', () => {
+  const a = applyInbox(emptyStore(), [row(9, 'tenders', tender)], NOW).store
+  const b = applyInbox(emptyStore(), [row(9, 'tenders', tender)], NOW).store
+  expect(a.tenders[0].id).toBe(b.tenders[0].id)
+  expect(applyInbox(a, [row(9, 'tenders', tender)], NOW)).toMatchObject({ added: 0, used: [9] })
+})
+
+test("the search's unconfirmed exemption never overwrites the answer you set", () => {
+  const first = applyInbox(emptyStore(), [row(1, 'tenders', { ...tender, dpiitExemption: false })], NOW).store
+  expect(first.tenders[0].dpiitExemption).toBeUndefined()
+  const mine = { ...first, tenders: [{ ...first.tenders[0], dpiitExemption: true, dpiitConfirmed: true }] }
+  expect(applyInbox(mine, [row(2, 'tenders', { ...tender, dpiitExemption: false })], NOW).store.tenders[0].dpiitExemption).toBe(true)
 })

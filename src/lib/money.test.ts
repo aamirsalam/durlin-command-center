@@ -31,3 +31,10 @@ test('parseINR handles portal-style amounts', () => {
   expect(parseINR('1,2,3')).toBeNaN()
   expect(parseINR('45,00,0000')).toBeNaN()
 })
+
+test('formatINR rounds up to a crore and groups large crores', () => {
+  expect(formatINR(9999999)).toBe('₹1 Cr')
+  expect(formatINR(9990000)).toBe('₹99.9 L')
+  expect(formatINR(999999999999)).toBe('₹1,00,000 Cr')
+  expect(formatINR(0)).toBe('₹0')
+})

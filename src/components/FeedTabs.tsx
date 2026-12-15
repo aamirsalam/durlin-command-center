@@ -1,5 +1,7 @@
+import type { KeyboardEvent } from 'react'
 import { Search, FileText, Building2, CalendarDays } from 'lucide-react'
 import type { Feed } from '../types'
+import { PANEL_ID, tabId } from './nav'
 import { cx } from './ui/cx'
 
 const TABS: { feed: Feed; label: string; icon: typeof FileText }[] = [
@@ -15,18 +17,29 @@ export function FeedTabs({ active, counts, onChange, search, onSearch }: {
   search: string
   onSearch: (s: string) => void
 }) {
+  const onKey = (e: KeyboardEvent) => {
+    const at = TABS.findIndex((t) => t.feed === active)
+    const to = { ArrowRight: (at + 1) % TABS.length, ArrowLeft: (at + TABS.length - 1) % TABS.length, Home: 0, End: TABS.length - 1 }[e.key]
+    if (to === undefined) return
+    e.preventDefault()
+    onChange(TABS[to].feed)
+    document.getElementById(tabId(TABS[to].feed))?.focus()
+  }
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-800">
-      <div role="tablist" aria-label="Feeds" className="flex gap-0.5">
+      <div role="tablist" aria-label="Feeds" onKeyDown={onKey} className="flex gap-0.5">
         {TABS.map(({ feed, label, icon: Icon }) => (
           <button
             key={feed}
+            id={tabId(feed)}
+            aria-controls={PANEL_ID}
+            tabIndex={active === feed ? 0 : -1}
             role="tab"
             type="button"
             aria-selected={active === feed}
             onClick={() => onChange(feed)}
             className={cx(
-              '-mb-px flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-2.5 sm:px-3 text-sm transition-colors',
+              'tap -mb-px flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-2.5 sm:px-3 text-sm transition-[color] duration-150',
               active === feed ? 'border-gold-400 text-ink-50' : 'border-transparent text-ink-400 hover:text-ink-200',
             )}
           >
@@ -44,7 +57,7 @@ export function FeedTabs({ active, counts, onChange, search, onSearch }: {
           value={search}
           onChange={(e) => onSearch(e.target.value)}
           placeholder={`Search ${active}…`}
-          className="w-full rounded-lg border border-ink-800 bg-ink-900 py-1.5 pl-8 pr-2 text-sm text-ink-200 placeholder:text-ink-500 focus:border-gold-400/60"
+          className="tap w-full rounded-lg border border-ink-800 bg-ink-900 py-1.5 pl-8 pr-2 text-sm text-ink-200 placeholder:text-ink-500 focus:border-gold-400/60"
         />
       </label>
     </div>

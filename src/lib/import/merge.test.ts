@@ -11,7 +11,7 @@ const ok = (record: object): Normalized => ({ ok: true, record })
 const baseTender = (over: Partial<Tender> = {}): Tender => ({
   id: 't1', createdAt: OLD, updatedAt: OLD, source: 'import',
   title: 'AMS portal', authority: 'KSITM', portal: 'GeM', domain: 'BI Dashboards', estimatedValue: 100,
-  deadline: '2026-12-20T11:30:00.000Z', dpiitExemption: false, primeContractorMatch: false,
+  deadline: '2026-12-20T11:30:00.000Z', primeContractorMatch: false,
   referenceNo: 'GEM/1', status: 'New', ...over,
 })
 const incoming = { title: 'AMS portal', authority: 'KSITM', portal: 'GeM', domain: 'BI Dashboards', deadline: '2026-12-20T11:30:00.000Z', referenceNo: 'GEM/1' }
@@ -19,7 +19,7 @@ const storeWith = (s: Partial<Store>): Store => ({ ...emptyStore(), ...s })
 
 test('new tender gets defaults and import source', () => {
   const { store, report } = mergeImport(emptyStore(), [{ feed: 'tenders', items: [ok(incoming)] }], now)
-  expect(store.tenders[0]).toMatchObject({ source: 'import', status: 'New', createdAt: NOW, updatedAt: NOW, estimatedValue: null, dpiitExemption: false, primeContractorMatch: false })
+  expect(store.tenders[0]).toMatchObject({ source: 'import', status: 'New', createdAt: NOW, updatedAt: NOW, estimatedValue: null, primeContractorMatch: false })
   expect(store.tenders[0].id).toBeTruthy()
   expect(report.tenders.added).toBe(1)
 })

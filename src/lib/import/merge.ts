@@ -34,7 +34,7 @@ export function matchKeys(feed: Feed, r: AnyPartial): string[] {
 
 export const newRecordDefaults = (feed: Feed): AnyPartial =>
   feed === 'tenders'
-    ? { status: 'New', estimatedValue: null, dpiitExemption: false, primeContractorMatch: false }
+    ? { status: 'New', estimatedValue: null, primeContractorMatch: false }
     : feed === 'leads'
       ? { outreachStatus: 'Not Contacted' }
       : { checklist: DEFAULT_CHECKLIST.map((text) => ({ id: newId(), text, done: false })), attending: false }

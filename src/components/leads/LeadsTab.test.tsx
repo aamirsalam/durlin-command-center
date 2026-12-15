@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { filterLeads, sortLeads, LeadsTab, NO_LEAD_FILTERS } from './LeadsTab'
+import { filterLeads, sortLeads, LeadsTab } from './LeadsTab'
+import { NO_LEAD_FILTERS } from '../nav'
 import type { Lead } from '../../types'
 
 const now = new Date('2026-12-10T00:00:00Z')
@@ -37,7 +38,7 @@ test('sorts by priority score, highest first', () => {
 })
 
 const renderTab = (dispatch = vi.fn()) => {
-  render(<LeadsTab leads={list} search="" now={now} onEdit={() => {}} onClearPreset={() => {}} dispatch={dispatch} onQuickAdd={() => {}} onImport={() => {}} />)
+  render(<LeadsTab leads={list} search="" now={now} filters={NO_LEAD_FILTERS} onFilters={() => {}} onOpen={() => {}} onClearPreset={() => {}} dispatch={dispatch} onQuickAdd={() => {}} onImport={() => {}} />)
   return dispatch
 }
 
@@ -66,4 +67,22 @@ test('other statuses save straight away', async () => {
   const row = screen.getByText('Periyar Logistics').closest('tr')!
   await userEvent.selectOptions(within(row).getByRole('combobox', { name: /outreach/i }), 'Contacted')
   expect(dispatch).toHaveBeenCalledWith({ type: 'update', feed: 'leads', id: 'a', patch: { outreachStatus: 'Contacted' } })
+})
+
+test('a scheduled meeting can be moved', async () => {
+  const dispatch = renderTab()
+  await userEvent.click(screen.getByRole('button', { name: 'Change meeting time with Pooram Jewellers' }))
+  const input = within(screen.getByRole('dialog')).getByLabelText(/meeting date/i)
+  expect(input).toHaveValue('2026-12-12T05:30')
+  await userEvent.clear(input)
+  await userEvent.type(input, '2026-12-13T11:00')
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(dispatch).toHaveBeenCalledWith({ type: 'update', feed: 'leads', id: 'b', patch: { outreachStatus: 'Meeting Scheduled', meetingAt: '2026-12-13T05:30:00.000Z' } })
+})
+
+test('government contractors can be filtered, and links in the signal open', () => {
+  const c = l({ id: 'g', company: 'Cezen', signalDetail: 'Government contractor: lowest bidder. https://www.example.com/award.' })
+  expect(ids(filterLeads([...list, c], f({ signals: ['Government contractor'] }), '', undefined, now))).toEqual(['g'])
+  render(<LeadsTab leads={[c]} search="" now={now} filters={NO_LEAD_FILTERS} onFilters={() => {}} onOpen={() => {}} onClearPreset={() => {}} dispatch={() => {}} onQuickAdd={() => {}} onImport={() => {}} />)
+  expect(screen.getByRole('link', { name: 'example.com' })).toHaveAttribute('href', 'https://www.example.com/award')
 })

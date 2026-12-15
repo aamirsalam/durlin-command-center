@@ -24,7 +24,7 @@ const events = [
 
 const renderTab = () => {
   const dispatch = vi.fn()
-  render(<EventsTab events={events} search="" now={now} onEdit={() => {}} dispatch={dispatch} onQuickAdd={() => {}} onImport={() => {}} />)
+  render(<EventsTab events={events} search="" now={now} onOpen={() => {}} onEdit={() => {}} dispatch={dispatch} onQuickAdd={() => {}} onImport={() => {}} />)
   return dispatch
 }
 const card = (name: string) => screen.getByRole('heading', { name }).closest('article')!
@@ -62,4 +62,18 @@ test('attending toggle', async () => {
   const dispatch = renderTab()
   await userEvent.click(within(card('KSUM Startup Mixer')).getByRole('switch', { name: /attending/i }))
   expect(dispatch).toHaveBeenCalledWith({ type: 'update', feed: 'events', id: 'soon', patch: { attending: true } })
+})
+
+test('a removed checklist item can be put back where it was', async () => {
+  const dispatch = renderTab()
+  const c = within(card('KSUM Startup Mixer'))
+  await userEvent.click(c.getByRole('button', { name: /remove prepare 30-sec pitch/i }))
+  await userEvent.click(c.getByRole('button', { name: 'Undo' }))
+  expect(dispatch.mock.lastCall![0].patch.checklist.map((x: { id: string }) => x.id).slice(0, 2)).toEqual(['1', '2'])
+})
+
+test("today's event is upcoming even when it was saved without a time", () => {
+  const today = e({ id: 't', name: 'Today Meetup', date: '2026-12-09T18:30:00.000Z' }) // 10 Dec, 00:00 IST
+  render(<EventsTab events={[today]} search="" now={now} onOpen={() => {}} onEdit={() => {}} dispatch={() => {}} onQuickAdd={() => {}} onImport={() => {}} />)
+  expect(within(card('Today Meetup')).getByText('Today')).toBeInTheDocument()
 })

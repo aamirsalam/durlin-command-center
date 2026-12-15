@@ -5,9 +5,9 @@ A dark-mode business development dashboard for Durlin. It tracks government tend
 - **Tenders:** filter by portal, domain and status, see deadline countdowns, DPIIT exemption, and a Prime Contractor Match tag for tenders worth pitching as a subcontractor.
 - **Leads:** companies in Kochi, Trivandrum, Kozhikode and Thrissur showing buying signals, ranked by priority score.
 - **Events:** upcoming mixers and vendor meets, each with a prep checklist.
-- **KPI bar:** active tenders, subcontracting pitches sent, deadlines within 7 days, and scheduled meetings. Click a card to jump to the matching list.
+- **KPI bar:** active tenders, tenders in subcontracting outreach, deadlines within 7 days, and scheduled meetings. Click a card to jump to the matching list.
 
-It runs entirely in your browser. There's no server and no login.
+It runs in your browser. Without signing in, data stays in that browser. Sign in with an email link to sync it across devices through Supabase.
 
 ## Run it
 
@@ -30,7 +30,11 @@ npm run build
 
 ## Your data
 
-- Data is saved in **this browser on this machine** (localStorage key `durlin-cc:v1`). It doesn't sync to other devices.
+- Data is saved in **this browser on this machine** (localStorage key `durlin-cc:v1`). Once you sign in, it also syncs to your account.
+- If two devices change things at the same time, the changes are merged record by record. When both change the same field, the later edit wins.
+- **Sign out** saves your changes, then empties this browser. If they can't be saved, you stay signed in.
+- Items the daily search finds are cleared from the inbox only after they're saved. Ones the dashboard can't read stay there, and you see how many.
+- While signed in, **Clear all data** and **Reset to sample data** affect every signed-in device.
 - On first run the dashboard loads sample Kerala data. The lead companies and contacts are fictional. Use **⋯ → Clear all data** to start empty.
 - **Export** downloads a JSON backup. Importing that file into an empty dashboard restores it exactly.
 
@@ -48,3 +52,10 @@ Before saving, you see a preview of what's new, updated, unchanged and skipped. 
 - your statuses, notes, meeting times, checklists and attending flags are never overwritten
 - blank fields in a file never clear saved values
 - records you deleted are not added back
+- links must be web addresses (`http` or `https`); rows with anything else are skipped
+
+## Sync and hosting
+
+- Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (see `.env.example`), and run `supabase/schema.sql` and `supabase/inbox.sql` once.
+- `vercel.json` sends the security headers. If you move to another Supabase project, change its address under `connect-src` there, or the browser blocks sync. `npm run preview` uses the same headers.
+- New sign-ups are controlled in Supabase under Authentication > Sign In / Providers. Turn them off once your own account exists.

@@ -7,6 +7,7 @@ export const SIGNAL_TYPES = [
   'ERP Migration (Tally/Odoo)',
   'Production Support Need',
   'Cloud Migration',
+  'Government contractor',
   'Other',
 ] as const
 export const OUTREACH_STATUSES = [
@@ -44,7 +45,10 @@ export interface Tender extends Base {
   domain: Domain
   estimatedValue: number | null
   deadline: string
-  dpiitExemption: boolean
+  /** Missing = not confirmed yet. Read it through `dpiitStatus`. */
+  dpiitExemption?: boolean
+  /** You set the exemption yourself, so a `false` on an auto-found tender really means No. */
+  dpiitConfirmed?: boolean
   primeContractorMatch: boolean
   primeContractors?: string
   referenceNo?: string

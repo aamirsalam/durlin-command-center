@@ -1,0 +1,90 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { loadStore } from './lib/storage'
+
+const sync = vi.hoisted(() => ({
+  status: 'signed-out', error: undefined, email: undefined, found: 0, unread: [], inboxError: false,
+  signIn: vi.fn(), signOut: vi.fn(), retry: vi.fn(), discardUnread: vi.fn(),
+}) as Record<string, unknown>)
+vi.mock('./state/useCloudSync', () => ({ useCloudSync: () => sync }))
+const { default: App } = await import('./App')
+
+beforeEach(() => {
+  localStorage.clear()
+  window.history.replaceState(null, '', '/')
+  Object.assign(sync, { email: undefined, unread: [], signOut: vi.fn(), discardUnread: vi.fn() })
+})
+const menu = async (name: RegExp) => {
+  await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
+  await userEvent.click(screen.getByRole('menuitem', { name }))
+}
+const saved = () => loadStore(localStorage, new Date()).store
+
+test('clear all asks first, then empties the dashboard', async () => {
+  render(<App />)
+  await menu(/clear all data/i)
+  expect(screen.getByRole('dialog')).toHaveTextContent('in this browser')
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(screen.getByRole('tab', { name: /tenders/i })).not.toHaveTextContent(/Tenders0/)
+  await menu(/clear all data/i)
+  await userEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+  expect(saved().tenders).toEqual([])
+})
+
+test('signed in, the warning says every device is affected, and you can sign out', async () => {
+  sync.email = 'me@example.com'
+  render(<App />)
+  await menu(/clear all data/i)
+  expect(screen.getByRole('dialog')).toHaveTextContent('on all your signed-in devices')
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  await menu(/sign out/i)
+  expect(sync.signOut).toHaveBeenCalled()
+})
+
+test('remove sample data leaves nothing of the sample', async () => {
+  render(<App />)
+  await menu(/remove sample data/i)
+  await userEvent.click(screen.getByRole('button', { name: 'Remove sample data' }))
+  expect(saved()).toMatchObject({ tenders: [], leads: [], events: [] })
+})
+
+test('the menu and the tabs work from the keyboard', async () => {
+  render(<App />)
+  const trigger = screen.getByRole('button', { name: 'More actions' })
+  trigger.focus()
+  await userEvent.keyboard('{Enter}')
+  expect(screen.getAllByRole('menuitem')[0]).toHaveFocus()
+  await userEvent.keyboard('{End}')
+  expect(screen.getByRole('menuitem', { name: /clear all/i })).toHaveFocus()
+  await userEvent.keyboard('{Escape}')
+  expect(trigger).toHaveFocus()
+  screen.getByRole('tab', { name: /tenders/i }).focus()
+  await userEvent.keyboard('{ArrowRight}')
+  expect(screen.getByRole('tab', { name: /leads/i })).toHaveFocus()
+  expect(screen.getByRole('tabpanel', { name: /leads/i })).toBeInTheDocument()
+})
+
+test('a KPI card opens exactly the list it counted, whatever was filtered before', async () => {
+  window.history.replaceState(null, '', '/?portal=KSUM&status=Passed')
+  render(<App />)
+  const card = screen.getByRole('button', { name: /Active tenders/ })
+  const count = Number(card.textContent!.match(/\d+/)![0])
+  await userEvent.click(card)
+  expect(screen.getAllByRole('row')).toHaveLength(count + 1)
+})
+
+test('a row opens its details, and Edit opens the form', async () => {
+  render(<App />)
+  const title = saved().tenders[0].title
+  await userEvent.click(screen.getByRole('button', { name: title }))
+  await userEvent.click(within(screen.getByRole('dialog', { name: title })).getByRole('button', { name: 'Edit' }))
+  expect(screen.getByRole('dialog', { name: 'Edit tender' })).toBeInTheDocument()
+})
+
+test('unreadable daily-search items are counted and can be discarded', async () => {
+  sync.unread = [{ id: 1, label: 'Half a tender', reason: 'deadline is required' }]
+  render(<App />)
+  expect(screen.getByText(/1 item from the daily search couldn't be read/)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Discard' }))
+  expect(sync.discardUnread).toHaveBeenCalled()
+})

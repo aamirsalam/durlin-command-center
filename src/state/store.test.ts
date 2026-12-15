@@ -35,3 +35,13 @@ test('removeSample drops sample records and keeps the rest', () => {
   expect(s.tenders.map((t) => t.id)).toEqual(['t1', 'a1'])
   expect(s.deleted).toEqual(['x'])
 })
+
+test('clear empties the lists but remembers what you deleted', () => {
+  expect(storeReducer({ ...withTender, deleted: ['tenders:ref:x'] }, { type: 'clear' }, now)).toEqual({ ...emptyStore(), deleted: ['tenders:ref:x'] })
+})
+
+test('reset brings the sample back and forgets only its own deletions', () => {
+  const s = storeReducer({ ...emptyStore(), deleted: ['tenders:ref:x', 'tenders:id:t1'] }, { type: 'reset', sample: withTender }, now)
+  expect(s.tenders).toEqual([tender])
+  expect(s.deleted).toEqual(['tenders:ref:x'])
+})

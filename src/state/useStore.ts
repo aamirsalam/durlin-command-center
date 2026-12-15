@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { Store } from '../types'
-import { loadStore, saveStore, emptyStore, isStore, BLOCKED_WARNING, STORAGE_KEY } from '../lib/storage'
+import { loadStore, saveStore, isStore, BLOCKED_WARNING, STORAGE_KEY } from '../lib/storage'
 import { buildSampleData } from '../lib/sampleData'
 import { storeReducer, type Action } from './store'
 
@@ -50,8 +50,8 @@ export function useStore() {
     return () => window.removeEventListener('storage', onStorage)
   }, [])
 
-  const resetToSample = useCallback(() => dispatch({ type: 'replace', store: buildSampleData(new Date()) }), [dispatch])
-  const clearAll = useCallback(() => dispatch({ type: 'replace', store: emptyStore() }), [dispatch])
+  const resetToSample = useCallback(() => dispatch({ type: 'reset', sample: buildSampleData(new Date()) }), [dispatch])
+  const clearAll = useCallback(() => dispatch({ type: 'clear' }), [dispatch])
 
   const removeSample = useCallback(() => dispatch({ type: 'removeSample' }), [dispatch])
   return { store, dispatch, warning: initial.warning, saveError, resetToSample, clearAll, removeSample }

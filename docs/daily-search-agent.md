@@ -75,7 +75,7 @@ Put the tier and the short eligibility summary at the start of `notes`, e.g. `P2
 - `estimatedValue`: rupees as a number, e.g. `8500000` (omit if not published)
 - `referenceNo`: tender ID or reference number
 - `url`: link to the tender page
-- `dpiitExemption`: `true` only if the document says startups/DPIIT are exempt from turnover or experience criteria
+- `dpiitExemption`: `true` only if the document says startups/DPIIT are exempt from turnover or experience criteria; otherwise leave it out (the dashboard shows "Not confirmed")
 - `primeContractorMatch`: `true` if it is large enough that Durlin should pitch as subcontractor to a prime
 - `primeContractors`: likely primes, e.g. `Keltron, C-DIT`
 - `notes`: tier, eligibility summary and fit, as above (keep under 600 characters)
@@ -90,7 +90,7 @@ Put the tier and the short eligibility summary at the start of `notes`, e.g. `P2
 **leads** (required: company, city, signalType, priorityScore)
 - `company`
 - `city`: one of `Kochi`, `Trivandrum`, `Kozhikode`, `Thrissur`, `Other`
-- `signalType`: one of `DevOps/SRE Hiring`, `ERP Migration (Tally/Odoo)`, `Production Support Need`, `Cloud Migration`, `Other`
+- `signalType`: one of `DevOps/SRE Hiring`, `ERP Migration (Tally/Odoo)`, `Production Support Need`, `Cloud Migration`, `Government contractor` (recently won a government IT tender), `Other`
 - `signalDetail`: the evidence in one sentence, ending with the source link
 - `priorityScore`: whole number 0 to 100 (how strong and recent the signal is)
 - `contactName`, `contactRole`, `contactLinkedIn`: only from public company or LinkedIn pages; never guess emails or phone numbers

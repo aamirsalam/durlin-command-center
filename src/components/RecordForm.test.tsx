@@ -43,7 +43,8 @@ test('Indian-format value is saved as INR with defaults for a new tender', async
   expect(dispatch).toHaveBeenCalledTimes(1)
   const { type, feed, record } = dispatch.mock.calls[0][0]
   expect([type, feed]).toEqual(['add', 'tenders'])
-  expect(record).toMatchObject({ estimatedValue: 4500000, source: 'manual', status: 'New', deadline: '2026-12-20T09:30:00.000Z', dpiitExemption: false })
+  expect(record).toMatchObject({ estimatedValue: 4500000, source: 'manual', status: 'New', deadline: '2026-12-20T09:30:00.000Z' })
+  expect(record.dpiitExemption).toBeUndefined()
   expect(record.id).toBeTruthy()
   expect(onClose).toHaveBeenCalled()
 })
@@ -99,4 +100,49 @@ test('clearing estimated value in edit saves null, not undefined (I-1)', async (
   await userEvent.clear(screen.getByLabelText(/estimated value/i))
   await userEvent.click(screen.getByRole('button', { name: /^save/i }))
   expect(dispatch.mock.calls[0][0].patch.estimatedValue).toBeNull()
+})
+
+test('a stray Escape asks before throwing away typed text', async () => {
+  const { onClose } = setup({ kind: 'add', feed: 'tenders' })
+  await userEvent.type(screen.getByLabelText(/tender title/i), 'Half typed')
+  await userEvent.keyboard('{Escape}')
+  expect(onClose).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByRole('button', { name: 'Keep editing' }))
+  expect(screen.getByLabelText(/tender title/i)).toHaveValue('Half typed')
+  await userEvent.keyboard('{Escape}')
+  await userEvent.click(screen.getByRole('button', { name: 'Discard' }))
+  expect(onClose).toHaveBeenCalled()
+})
+
+test('an untouched form closes straight away', async () => {
+  const { onClose } = setup({ kind: 'add', feed: 'tenders' })
+  await userEvent.keyboard('{Escape}')
+  expect(onClose).toHaveBeenCalled()
+})
+
+test('switching record type and back keeps what you typed', async () => {
+  setup({ kind: 'add' })
+  await userEvent.type(screen.getByLabelText(/tender title/i), 'Kept')
+  await userEvent.click(screen.getByRole('radio', { name: 'Lead' }))
+  await userEvent.click(screen.getByRole('radio', { name: 'Tender' }))
+  expect(screen.getByLabelText(/tender title/i)).toHaveValue('Kept')
+})
+
+test('focus starts in the form, and an error takes it to the field', async () => {
+  setup({ kind: 'edit', feed: 'tenders', record: existing })
+  expect(screen.getByLabelText(/tender title/i)).toHaveFocus()
+  await userEvent.clear(screen.getByLabelText(/issuing authority/i))
+  await userEvent.click(screen.getByRole('button', { name: /^save/i }))
+  expect(screen.getByLabelText(/issuing authority/i)).toHaveFocus()
+  expect(screen.getByRole('alert')).toHaveTextContent(/required/i)
+})
+
+test('the exemption can be set to No or left unconfirmed', async () => {
+  const auto = { ...existing, source: 'auto' as const, dpiitExemption: false }
+  const { dispatch } = setup({ kind: 'edit', feed: 'tenders', record: auto })
+  const pick = screen.getByLabelText(/startup exemption/i)
+  expect(pick).toHaveDisplayValue('Not confirmed')
+  await userEvent.selectOptions(pick, 'No')
+  await userEvent.click(screen.getByRole('button', { name: /^save/i }))
+  expect(dispatch.mock.calls[0][0].patch).toMatchObject({ dpiitExemption: false, dpiitConfirmed: true })
 })

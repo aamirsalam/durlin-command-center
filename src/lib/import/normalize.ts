@@ -4,6 +4,7 @@ import {
 import type { Feed, Tender, Lead, EventItem, ChecklistItem } from '../../types'
 import { parseINR } from '../money'
 import { parseDate } from '../dates'
+import { webLink } from '../labels'
 import type { RawRow } from './parse'
 
 export type AnyPartial = Partial<Tender & Lead & EventItem>
@@ -12,6 +13,7 @@ export type Normalized = { ok: true; record: AnyPartial } | { ok: false; row: nu
 type Kind =
   | { t: 'str' }
   | { t: 'enum'; values: readonly string[] }
+  | { t: 'url' }
   | { t: 'money' }
   | { t: 'date'; kind: 'deadline' | 'event' }
   | { t: 'bool' }
@@ -32,18 +34,18 @@ const SCHEMA: Record<Feed, Record<string, Field>> = {
   tenders: {
     title: req(str), authority: req(str), portal: req(en(PORTALS)), domain: req(en(DOMAINS)),
     estimatedValue: { t: 'money' }, deadline: req({ t: 'date', kind: 'deadline' }),
-    dpiitExemption: { t: 'bool' }, primeContractorMatch: { t: 'bool' },
-    primeContractors: str, referenceNo: str, url: str, status: en(TENDER_STATUSES),
+    dpiitExemption: { t: 'bool' }, dpiitConfirmed: { t: 'bool' }, primeContractorMatch: { t: 'bool' },
+    primeContractors: str, referenceNo: str, url: { t: 'url' }, status: en(TENDER_STATUSES),
   },
   leads: {
     company: req(str), city: req(en(CITIES)), signalType: req(en(SIGNAL_TYPES)), signalDetail: str,
-    contactName: str, contactRole: str, contactEmail: str, contactPhone: str, contactLinkedIn: str,
+    contactName: str, contactRole: str, contactEmail: str, contactPhone: str, contactLinkedIn: { t: 'url' },
     priorityScore: req({ t: 'score' }), outreachStatus: en(OUTREACH_STATUSES),
     meetingAt: { t: 'date', kind: 'deadline' },
   },
   events: {
     name: req(str), date: req({ t: 'date', kind: 'event' }), endDate: { t: 'date', kind: 'event' },
-    location: req(str), organizer: str, targetAudience: req(str), url: str,
+    location: req(str), organizer: str, targetAudience: req(str), url: { t: 'url' },
     checklist: { t: 'checklist' }, attending: { t: 'bool' },
   },
 }
@@ -70,6 +72,11 @@ function convert(field: string, k: Kind, v: unknown): [unknown] | string {
   switch (k.t) {
     case 'str':
       return [String(v).trim()]
+    case 'url': {
+      const s = String(v).trim()
+      const link = webLink(s) ? s : /^[\w-]+(\.[\w-]+)+([/?#]|$)/.test(s) ? webLink(`https://${s}`) : undefined
+      return link ? [link] : `${field} "${v}" is not a web link`
+    }
     case 'enum': {
       const hit = k.values.find((x) => x.toLowerCase() === String(v).trim().toLowerCase())
       return hit ? [hit] : `${field} "${v}" is not one of: ${k.values.join(', ')}`

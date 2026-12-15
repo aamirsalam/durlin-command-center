@@ -46,6 +46,9 @@
 :root {
   color-scheme: dark;
 }
+html {
+  scrollbar-gutter: stable;
+}
 html,
 body {
   overflow-x: clip;
@@ -70,32 +73,69 @@ body::before {
   font-variation-settings: "opsz" 72;
 }
 
-/* Phones: the first table column stays put so the sideways scroll is obvious
-   and each row keeps its name while you reach Status. */
-@media (max-width: 639px) {
-  .sticky-col {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    width: 148px;
-    min-width: 148px;
-    max-width: 148px;
-    background-color: var(--color-ink-950);
-    box-shadow: inset -1px 0 0 var(--color-ink-700);
+/* Below 1024px the wide tables become stacked cards, so nothing needs sideways scrolling.
+   Cells set their own place with max-lg:order-*. */
+@media (max-width: 1023px) {
+  .cards,
+  .cards tbody {
+    display: block;
   }
-  /* The last column must fit beside the pinned one when scrolled to the end. */
-  .last-col {
-    width: 1%;
-    white-space: nowrap;
+  .cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
-  .last-col select {
-    max-width: 150px;
+  .cards tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--color-ink-800);
+    border-radius: 12px;
+    background-color: color-mix(in oklab, var(--color-ink-900) 60%, transparent);
   }
-  thead .sticky-col {
-    background-color: var(--color-ink-900);
+  .cards td {
+    min-width: 0;
+    padding: 0;
   }
-  tr:hover .sticky-col {
-    background-color: color-mix(in oklab, var(--color-ink-800) 40%, var(--color-ink-950));
+}
+
+/* Fingers need about 44px. Mouse users keep the dense layout. */
+@media (pointer: coarse), (max-width: 639px) {
+  .tap {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  a.tap,
+  button.tap:not([role="tab"], [role="menuitem"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  label.tap {
+    display: inline-flex;
+    align-items: center;
+  }
+  /* iPhones zoom the page when a focused field is smaller than 16px. */
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Row actions that wait for hover, but only where hover exists. */
+@media (hover: hover) and (pointer: fine) and (min-width: 640px) {
+  .reveal {
+    opacity: 0;
+  }
+  .group:hover .reveal,
+  .reveal:focus-visible {
+    opacity: 1;
   }
 }
 
@@ -137,12 +177,21 @@ body::before {
   }
 }
 
+.toast-enter {
+  transition: opacity 200ms var(--ease-out-strong), transform 200ms var(--ease-out-strong);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .press:active:not(:disabled) {
     transform: none;
   }
   .panel-enter,
-  .popover-enter {
+  .popover-enter,
+  .toast-enter {
     @starting-style {
       transform: none;
     }

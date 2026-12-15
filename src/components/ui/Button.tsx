@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 import { cx } from './cx'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
@@ -9,13 +9,13 @@ const V: Record<Variant, string> = {
   danger: 'bg-rose-400 text-ink-950 hover:bg-rose-300 font-semibold',
 }
 
-export function Button({ variant = 'secondary', className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+export function Button({ variant = 'secondary', className, ...rest }: ComponentProps<'button'> & { variant?: Variant }) {
   return (
     <button
       type="button"
       {...rest}
       className={cx(
-        'press inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50',
+        'press tap inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50',
         V[variant],
         className,
       )}

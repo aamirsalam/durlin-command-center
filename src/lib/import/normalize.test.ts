@@ -49,3 +49,10 @@ test('exported fields pass through for exact round-trip', () => {
   expect(r.ok).toBe(true)
   if (r.ok) expect(r.record).toMatchObject({ id: 'e1', createdAt: '2026-12-01T00:00:00.000Z', source: 'manual', checklist: [item], attending: true })
 })
+
+test('links must be web addresses', () => {
+  const row = { title: 'T', authority: 'A', portal: 'GeM', domain: 'BI Dashboards', deadline: '2026-12-30' }
+  expect(normalizeRow('tenders', { ...row, url: 'https://gem.gov.in/x' }, 1)).toMatchObject({ ok: true, record: { url: 'https://gem.gov.in/x' } })
+  expect(normalizeRow('tenders', { ...row, url: 'gem.gov.in/x' }, 1)).toMatchObject({ ok: true, record: { url: 'https://gem.gov.in/x' } })
+  expect(normalizeRow('tenders', { ...row, url: 'javascript:alert(1)' }, 1)).toMatchObject({ ok: false, reason: expect.stringContaining('web link') })
+})

@@ -7,7 +7,7 @@ import { normalizeRow } from '../lib/import/normalize'
 import { mergeImport, type FeedReport } from '../lib/import/merge'
 import { TEMPLATES } from '../lib/import/templates'
 import { downloadText } from '../lib/download'
-import { humanReason } from './RecordForm'
+import { humanReason } from './fields'
 import { Modal } from './ui/Modal'
 import { Button } from './ui/Button'
 import { cx } from './ui/cx'
@@ -127,7 +127,7 @@ export function ImportDialog({ open, onClose, store, dispatch }: { open: boolean
                       className="rounded-md border border-apricot-400/40 bg-ink-900 px-1.5 py-0.5 text-xs text-ink-200"
                     >
                       <option value="">Choose…</option>
-                      {FEEDS.map((f) => <option key={f} value={f}>{f}</option>)}
+                      {FEEDS.map((f) => <option key={f} value={f}>{FEED_LABEL[f]}</option>)}
                     </select>
                   </label>
                 )}

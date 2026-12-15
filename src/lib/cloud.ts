@@ -12,17 +12,33 @@ export const supabase = url && key ? createClient(url, key) : null
 /** Set while a change made on this device has not reached the cloud yet. */
 export const UNSYNCED_KEY = 'durlin-cc:unsynced'
 
-export async function fetchCloud(userId: string): Promise<Store | null> {
-  const { data, error } = await supabase!.from('dashboards').select('data').eq('user_id', userId).maybeSingle()
-  if (error) throw error
-  return data && isStore(data.data) ? data.data : null
+/** The last cloud copy this browser agreed with, kept so later edits can be merged instead of overwritten. */
+export const BASE_KEY = 'durlin-cc:base'
+
+export interface CloudCopy {
+  store: Store
+  /** The row's `updated_at`. A save only goes through if the row still has it. */
+  version: string
 }
 
-export async function pushCloud(userId: string, store: Store): Promise<void> {
-  const { error } = await supabase!
-    .from('dashboards')
-    .upsert({ user_id: userId, data: store, updated_at: new Date().toISOString() })
+export async function fetchCloud(userId: string): Promise<CloudCopy | null> {
+  const { data, error } = await supabase!.from('dashboards').select('data, updated_at').eq('user_id', userId).maybeSingle()
   if (error) throw error
+  if (!data) return null
+  if (!isStore(data.data)) throw new Error("The synced copy couldn't be read, so nothing was changed")
+  return { store: data.data, version: data.updated_at }
+}
+
+/** Saves over `version` only. Returns the new version, or null when another device saved first. */
+export async function pushCloud(userId: string, store: Store, version: string | null): Promise<string | null> {
+  const row = { data: store, updated_at: new Date().toISOString() }
+  const table = supabase!.from('dashboards')
+  const { data, error } = version === null
+    ? await table.insert({ user_id: userId, ...row }).select('updated_at').maybeSingle()
+    : await table.update(row).eq('user_id', userId).eq('updated_at', version).select('updated_at').maybeSingle()
+  if (error?.code === '23505') return null // the row was created meanwhile
+  if (error) throw error
+  return data?.updated_at ?? null
 }
 
 /** Unread suggestions from the daily search agent. Row level security limits this to the signed-in user. */

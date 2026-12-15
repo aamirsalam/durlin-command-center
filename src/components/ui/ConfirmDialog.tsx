@@ -1,11 +1,12 @@
 import { Modal } from './Modal'
 import { Button } from './Button'
 
-export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, onCancel, danger = true }: {
+export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel = 'Cancel', onConfirm, onCancel, danger = true }: {
   open: boolean
   title: string
   message: string
   confirmLabel: string
+  cancelLabel?: string
   onConfirm: () => void
   onCancel: () => void
   danger?: boolean
@@ -18,7 +19,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, o
       size="sm"
       footer={
         <>
-          <Button onClick={onCancel} data-autofocus>Cancel</Button>
+          <Button onClick={onCancel} data-autofocus>{cancelLabel}</Button>
           <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm}>{confirmLabel}</Button>
         </>
       }
