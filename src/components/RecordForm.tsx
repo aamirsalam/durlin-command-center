@@ -68,7 +68,7 @@ export function RecordForm({ open, mode, onClose, dispatch }: { open: boolean; m
     setFeed(f)
     setError(null)
   }
-  // Escape, the cross and a click outside are easy to hit by accident. Cancel is deliberate.
+  // Every way out except Save asks first, but only if something was typed.
   const dismiss = () => (JSON.stringify(drafts) === JSON.stringify(start) ? onClose() : setConfirm('discard'))
 
   const submit = (e: FormEvent) => {
@@ -112,7 +112,7 @@ export function RecordForm({ open, mode, onClose, dispatch }: { open: boolean; m
                 <Trash2 aria-hidden className="size-4" />Delete
               </Button>
             )}
-            <Button onClick={onClose}>Cancel</Button>
+            <Button onClick={dismiss}>Cancel</Button>
             <Button variant="primary" type="submit" form={`${uid}-form`}>Save {noun}</Button>
           </>
         }

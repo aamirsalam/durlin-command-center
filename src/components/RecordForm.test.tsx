@@ -114,6 +114,18 @@ test('a stray Escape asks before throwing away typed text', async () => {
   expect(onClose).toHaveBeenCalled()
 })
 
+test('Cancel asks before throwing away typed text, and closes an untouched form', async () => {
+  const { onClose } = setup({ kind: 'add', feed: 'tenders' })
+  await userEvent.type(screen.getByLabelText(/tender title/i), 'Half typed')
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(onClose).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByRole('button', { name: 'Keep editing' }))
+  expect(screen.getByLabelText(/tender title/i)).toHaveValue('Half typed')
+  await userEvent.clear(screen.getByLabelText(/tender title/i))
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(onClose).toHaveBeenCalledTimes(1)
+})
+
 test('an untouched form closes straight away', async () => {
   const { onClose } = setup({ kind: 'add', feed: 'tenders' })
   await userEvent.keyboard('{Escape}')
