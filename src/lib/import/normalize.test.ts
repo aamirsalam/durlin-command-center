@@ -62,3 +62,10 @@ test('support and cloud operations hiring is a lead signal the daily search can 
   expect(r.ok).toBe(true)
   if (r.ok) expect(r.record).toMatchObject({ signalType: 'Support/Cloud Ops Hiring' })
 })
+
+test('IT manpower, website and IT operations work are tender domains', () => {
+  for (const domain of ['IT Manpower', 'Website & Hosting', 'IT Operations & Support']) {
+    const r = normalizeRow('tenders', { title: 'X', authority: 'A', portal: 'GeM', domain: domain.toLowerCase(), deadline: '15/12/2026' }, 2)
+    expect(r.ok && r.record.domain).toBe(domain)
+  }
+})

@@ -1,5 +1,13 @@
 export const PORTALS = ['Kerala e-Tenders', 'GeM', 'CPPP', 'KSUM', 'Other government'] as const
-export const DOMAINS = ['Application Maintenance', 'DevOps/Cloud Infrastructure', 'AI Automation', 'BI Dashboards'] as const
+export const DOMAINS = [
+  'Application Maintenance',
+  'DevOps/Cloud Infrastructure',
+  'AI Automation',
+  'BI Dashboards',
+  'Website & Hosting',
+  'IT Operations & Support',
+  'IT Manpower',
+] as const
 export const TENDER_STATUSES = ['New', 'Subcontracting Outreach', 'Bidding', 'Passed'] as const
 export const CITIES = ['Kochi', 'Trivandrum', 'Kozhikode', 'Thrissur', 'Other'] as const
 export const SIGNAL_TYPES = [

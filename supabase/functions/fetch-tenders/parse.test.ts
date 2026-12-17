@@ -5,10 +5,16 @@ describe('relevant', () => {
     'AMC of Moodle', 'Redesigning and Maintenance of Official Website', 'Maintenance of Web based Gate pass Application software',
     'Hiring of Agency for IT Projects- Milestone basis', 'Managed Services For Cloud - Cloud Migration Services',
     'Artificial intelligence, Machine Learning, and Deep Learning as a Service - Chatbots/Conversational Agents',
+    'Hiring of Professionals for Application Development and Maintenance',
+    'Manpower Outsourcing Services - Fixed Remuneration - System Administrator', 'IT Facility Management Services',
+    'Annual maintenance of servers and data backup', 'Maintenance of Koha library software', 'DSpace institutional repository',
+    'Data digitisation of land records', 'Email migration to Google Workspace', 'Website hosting services',
   ])('keeps %s', (t) => expect(relevant(t, true)).toBe(true))
   it.each([
     'AMC of Integrated Security and Surveillance System - Hardware, Software', 'Custom Bid for Services - HIRING OF MOBILE CRANE',
-    'Repair and Overhauling Service - FITMENT OF DASHBOARD CAMERA IN VEHICLES', 'Hiring of Professionals for Application Development and Maintenance',
+    'Repair and Overhauling Service - FITMENT OF DASHBOARD CAMERA IN VEHICLES',
+    'Manpower Outsourcing Services - Fixed Remuneration - Security Guard', 'Facility Management Services - Housekeeping and cleaning',
+    'AMC of UPS with battery backup', 'Hiring of DG set for power backup',
     'Call Centre Service - Cloud based call center solution', 'Software Support Services 2.0 - SPSS Software; OEM approved service provider',
     'Cloud Services from Meity Empaneled Cloud Service Provider', 'Supply, installation and commissioning of Network Active components',
   ])('drops %s', (t) => expect(relevant(t, true)).toBe(false))
@@ -53,4 +59,9 @@ it('picks a dashboard domain', () => {
   expect(domainFor('Cloud migration')).toBe('DevOps/Cloud Infrastructure')
   expect(domainFor('Power BI dashboard')).toBe('BI Dashboards')
   expect(domainFor('AMC of Moodle')).toBe('Application Maintenance')
+  expect(domainFor('Manpower Outsourcing Services - System Administrator')).toBe('IT Manpower')
+  expect(domainFor('Hiring of Professionals for Application Development')).toBe('IT Manpower')
+  expect(domainFor('Redesigning and Maintenance of Official Website')).toBe('Website & Hosting')
+  expect(domainFor('Annual maintenance of servers and data backup')).toBe('IT Operations & Support')
+  expect(domainFor('Maintenance of Koha library software')).toBe('Application Maintenance')
 })

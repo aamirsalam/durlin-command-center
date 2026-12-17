@@ -11,6 +11,7 @@ export const TERMS: [string, number][] = [
   ['software development', 3], ['application development', 2], ['Agency for IT Projects Milestone', 3], ['website', 1],
   ['web portal', 2], ['mobile app', 2], ['cloud services', 3], ['learning management', 2], ['moodle', 1], ['chatbot', 1],
   ['artificial intelligence', 2], ['dashboard', 2], ['data analytics', 2], ['database', 2], ['software maintenance', 2], ['devops', 1],
+  ['system administrator', 2], ['IT facility management', 2], ['website hosting', 1], ['digitization', 1], ['koha', 1], ['email migration', 1],
 ]
 
 export const sourceName = (phrase: string) => `GeM: ${phrase}`

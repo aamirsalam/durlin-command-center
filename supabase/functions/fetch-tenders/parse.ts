@@ -7,9 +7,9 @@ export interface TenderItem {
 }
 
 const WANTED =
-  /moodle|\blms\b|learning management|chatbot|web ?site|web ?portal|web[- ]based|web app|mobile app(?!roach)|software develop|software for|application (software|develop|maint|support)|agency for it projects|cloud (hosting|migration|operations|services?\b|provision|based)|devops|kubernetes|artificial intelligence|machine learning|project management software|document management|\bportal\b|\berp\b|database (admin|manag|migrat)|dashboard|data analytics|business intelligence/i
+  /moodle|\blms\b|learning management|chatbot|web ?site|web ?portal|web[- ]based|web app|mobile app(?!roach)|software develop|software for|application (software|develop|maint|support)|agency for it projects|cloud (hosting|migration|operations|services?\b|provision|based)|devops|kubernetes|artificial intelligence|machine learning|project management software|document management|\bportal\b|\berp\b|database (admin|manag|migrat)|dashboard|data analytics|business intelligence|system admin|server (maint|admin|support|manag)|\bbackup|it facility|facility management services?\s*-?\s*it\b|it support|it helpdesk|\bkoha\b|dspace|digiti[sz]ation|email migration|google workspace|zoho|microsoft 365|\bmis\b|hosting|(manpower|hiring of professionals)[^|]{0,80}(\bit\b|software|application|system|database|network|developer|programmer)/i
 const UNWANTED =
-  /hiring of professionals|manpower|surveillance|cctv|camera|call cent|\bcrane|laser|oem approved|google cloud|reseller|meity|virtual machine|cyber security audit|hardware installation|network (active|passive)|laptop|desktop|printer|vehicle|e-?content|artificial limb/i
+  /\bups\b|battery|power backup|\bdg set|diesel generator|surveillance|cctv|camera|call cent|\bcrane|laser|oem approved|google cloud|reseller|meity|virtual machine|cyber security audit|hardware installation|network (active|passive)|laptop|desktop|printer|vehicle|e-?content|artificial limb/i
 /** Extra words that mean a product is being bought, for bids GeM lists as goods. */
 const GOODS = /licen[cs]e|subscription|\bserver|antivirus|office 20|\(V\d\)|rack|\bkit\b|\bbook|monitor|infrastructure with|SSL/i
 
@@ -21,9 +21,12 @@ const DAY = 86_400_000
 export const openLongEnough = (deadline: string, now: Date) => new Date(deadline).getTime() - now.getTime() > 3 * DAY
 
 export const domainFor = (t: string) =>
-  /artificial|machine learning|chatbot|\bai\b/i.test(t) ? 'AI Automation'
+  /manpower|hiring of professionals/i.test(t) ? 'IT Manpower'
+  : /artificial|machine learning|chatbot|\bai\b/i.test(t) ? 'AI Automation'
   : /cloud|devops|kubernetes/i.test(t) ? 'DevOps/Cloud Infrastructure'
   : /dashboard|analytics|business intelligence|power bi/i.test(t) ? 'BI Dashboards'
+  : /web ?site|hosting/i.test(t) ? 'Website & Hosting'
+  : /server|backup|system admin|facility management|it support|helpdesk|network (maint|support)/i.test(t) ? 'IT Operations & Support'
   : 'Application Maintenance'
 
 const ENTITIES: Record<string, string> = { amp: '&', nbsp: ' ', quot: '"', lt: '<', gt: '>', '#8220': '“', '#8221': '”', '#8211': '-', '#039': "'" }
