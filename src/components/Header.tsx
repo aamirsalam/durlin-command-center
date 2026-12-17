@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { Upload, Download, Plus, MoreHorizontal, Trash2, LogOut, Copy } from 'lucide-react'
+import { Upload, Download, Plus, MoreHorizontal, Trash2, LogOut, Copy, KeyRound } from 'lucide-react'
 import { Button } from './ui/Button'
 import { ConfirmDialog } from './ui/ConfirmDialog'
 import { cx } from './ui/cx'
-import { SyncControl } from './SyncControl'
+import { SetPasswordDialog, SyncControl } from './SyncControl'
 import type { CloudSync } from '../state/useCloudSync'
 
 type Danger = 'clear'
@@ -18,6 +18,7 @@ export function Header({ onImport, onExport, onQuickAdd, onClear, onDuplicates, 
 }) {
   const [menu, setMenu] = useState(false)
   const [confirm, setConfirm] = useState<Danger | null>(null)
+  const [passwordOpen, setPasswordOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -99,7 +100,12 @@ export function Header({ onImport, onExport, onQuickAdd, onClear, onDuplicates, 
                 <Trash2 aria-hidden className="size-4" />Clear all data
               </button>
               {sync.email && (
-                <button role="menuitem" tabIndex={-1} type="button" onClick={pick(() => void sync.signOut())} className={cx(item, 'border-t border-ink-800')}>
+                <button role="menuitem" tabIndex={-1} type="button" onClick={pick(() => setPasswordOpen(true))} className={cx(item, 'border-t border-ink-800')}>
+                  <KeyRound aria-hidden className="size-4" />Set password
+                </button>
+              )}
+              {sync.email && (
+                <button role="menuitem" tabIndex={-1} type="button" onClick={pick(() => void sync.signOut())} className={item}>
                   <LogOut aria-hidden className="size-4 shrink-0" /><span className="min-w-0 truncate" title={sync.email}>Sign out {sync.email}</span>
                 </button>
               )}
@@ -107,6 +113,7 @@ export function Header({ onImport, onExport, onQuickAdd, onClear, onDuplicates, 
           )}
         </div>
       </div>
+      {passwordOpen && <SetPasswordDialog onClose={() => setPasswordOpen(false)} sync={sync} />}
       {copy && (
         <ConfirmDialog
           open

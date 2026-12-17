@@ -6,7 +6,7 @@ import type { Store } from './types'
 
 const sync = vi.hoisted(() => ({
   status: 'signed-out', error: undefined, email: undefined, found: 0, unread: [], inboxError: false,
-  signIn: vi.fn(), signOut: vi.fn(), retry: vi.fn(), discardUnread: vi.fn(),
+  signIn: vi.fn(), signInWithPassword: vi.fn(), setPassword: vi.fn(async () => undefined), signOut: vi.fn(), retry: vi.fn(), discardUnread: vi.fn(),
 }) as Record<string, unknown>)
 vi.mock('./state/useCloudSync', () => ({ useCloudSync: () => sync }))
 const { default: App } = await import('./App')
@@ -14,7 +14,7 @@ const { default: App } = await import('./App')
 beforeEach(() => {
   localStorage.clear()
   window.history.replaceState(null, '', '/')
-  Object.assign(sync, { email: undefined, unread: [], signOut: vi.fn(), discardUnread: vi.fn() })
+  Object.assign(sync, { email: undefined, unread: [], signOut: vi.fn(), setPassword: vi.fn(async () => undefined), discardUnread: vi.fn() })
 })
 const menu = async (name: RegExp) => {
   await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
@@ -48,6 +48,22 @@ test('signed in, the warning says every device is affected, and you can sign out
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   await menu(/sign out/i)
   expect(sync.signOut).toHaveBeenCalled()
+})
+
+test('signed in, you can set a password for signing in on the phone app', async () => {
+  sync.email = 'me@example.com'
+  render(<App />)
+  await menu(/set password/i)
+  await userEvent.type(screen.getByLabelText('New password'), 'longenough1')
+  await userEvent.type(screen.getByLabelText('Type it again'), 'longenough2')
+  await userEvent.click(screen.getByRole('button', { name: 'Save password' }))
+  expect(screen.getByRole('alert')).toHaveTextContent(/don't match/)
+  expect(sync.setPassword).not.toHaveBeenCalled()
+  await userEvent.clear(screen.getByLabelText('Type it again'))
+  await userEvent.type(screen.getByLabelText('Type it again'), 'longenough1')
+  await userEvent.click(screen.getByRole('button', { name: 'Save password' }))
+  expect(sync.setPassword).toHaveBeenCalledWith('longenough1')
+  expect(await screen.findByText(/password saved/i)).toBeInTheDocument()
 })
 
 test('a new browser starts empty, with no sample data to load', async () => {

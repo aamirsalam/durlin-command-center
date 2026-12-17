@@ -257,6 +257,20 @@ export function useCloudSync(store: Store, dispatch: (a: Action) => void) {
     return /rate limit/i.test(error.message) ? 'Too many sign-in emails. Try again in about an hour.' : message(error)
   }, [])
 
+  /** Email and password, for the iPhone home-screen app: it has its own storage, so the emailed link can't sign it in. */
+  const signInWithPassword = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase!.auth.signInWithPassword({ email, password })
+    if (!error) return undefined
+    return /invalid login/i.test(error.message)
+      ? 'Wrong email or password. No password yet? Sign in with the emailed link on a computer, then set one in the ⋯ menu.'
+      : message(error)
+  }, [])
+
+  const setPassword = useCallback(async (password: string) => {
+    const { error } = await supabase!.auth.updateUser({ password })
+    return error ? message(error) : undefined
+  }, [])
+
   /** Saves first, then signs out and empties this browser, so the next person here sees nothing. */
   const signOut = useCallback(async () => {
     if (!supabase || !userId) return
@@ -292,7 +306,7 @@ export function useCloudSync(store: Store, dispatch: (a: Action) => void) {
   }, [unread])
   const retry = useCallback(() => setRetries((n) => n + 1), [])
 
-  return { status, error, email: user?.email, found, unread, inboxError, signIn, signOut, retry, discardUnread }
+  return { status, error, email: user?.email, found, unread, inboxError, signIn, signInWithPassword, setPassword, signOut, retry, discardUnread }
 }
 
 export type CloudSync = ReturnType<typeof useCloudSync>
