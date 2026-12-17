@@ -4,6 +4,7 @@ export const TENDER_STATUSES = ['New', 'Subcontracting Outreach', 'Bidding', 'Pa
 export const CITIES = ['Kochi', 'Trivandrum', 'Kozhikode', 'Thrissur', 'Other'] as const
 export const SIGNAL_TYPES = [
   'DevOps/SRE Hiring',
+  'Support/Cloud Ops Hiring',
   'ERP Migration (Tally/Odoo)',
   'Production Support Need',
   'Cloud Migration',

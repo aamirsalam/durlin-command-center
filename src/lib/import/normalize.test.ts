@@ -56,3 +56,9 @@ test('links must be web addresses', () => {
   expect(normalizeRow('tenders', { ...row, url: 'gem.gov.in/x' }, 1)).toMatchObject({ ok: true, record: { url: 'https://gem.gov.in/x' } })
   expect(normalizeRow('tenders', { ...row, url: 'javascript:alert(1)' }, 1)).toMatchObject({ ok: false, reason: expect.stringContaining('web link') })
 })
+
+test('support and cloud operations hiring is a lead signal the daily search can send', () => {
+  const r = normalizeRow('leads', { company: 'C', city: 'Kochi', signalType: 'support/cloud ops hiring', priorityScore: 60 }, 2)
+  expect(r.ok).toBe(true)
+  if (r.ok) expect(r.record).toMatchObject({ signalType: 'Support/Cloud Ops Hiring' })
+})
