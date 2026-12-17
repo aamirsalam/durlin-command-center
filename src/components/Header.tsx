@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { Upload, Download, Plus, MoreHorizontal, Trash2, LogOut } from 'lucide-react'
+import { Upload, Download, Plus, MoreHorizontal, Trash2, LogOut, Copy } from 'lucide-react'
 import { Button } from './ui/Button'
 import { ConfirmDialog } from './ui/ConfirmDialog'
 import { cx } from './ui/cx'
@@ -8,9 +8,10 @@ import type { CloudSync } from '../state/useCloudSync'
 
 type Danger = 'clear'
 
-export function Header({ onImport, onExport, onQuickAdd, onClear, sync }: {
+export function Header({ onImport, onExport, onQuickAdd, onClear, onDuplicates, sync }: {
   onImport: () => void
   onExport: () => void
+  onDuplicates: () => void
   onQuickAdd: () => void
   onClear: () => void
   sync: CloudSync
@@ -90,6 +91,9 @@ export function Header({ onImport, onExport, onQuickAdd, onClear, sync }: {
               </button>
               <button role="menuitem" tabIndex={-1} type="button" onClick={pick(onExport)} className={cx(item, 'sm:hidden')}>
                 <Download aria-hidden className="size-4" />Export
+              </button>
+              <button role="menuitem" tabIndex={-1} type="button" onClick={pick(onDuplicates)} className={item}>
+                <Copy aria-hidden className="size-4" />Find duplicates
               </button>
               <button role="menuitem" tabIndex={-1} type="button" onClick={pick(() => setConfirm('clear'))} className={cx(item, 'text-rose-300! hover:bg-rose-500/10!')}>
                 <Trash2 aria-hidden className="size-4" />Clear all data

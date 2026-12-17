@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import type { Feed, AnyRecord } from './types'
 import { useStore } from './state/useStore'
 import { useCloudSync } from './state/useCloudSync'
@@ -16,6 +16,14 @@ import { RecordForm, type FormMode } from './components/RecordForm'
 import { RecordDetails } from './components/RecordDetails'
 import { downloadText, exportJson, exportFilename } from './lib/download'
 import { PANEL_ID, tabId, type TabFilter } from './components/nav'
+import { findDuplicates, pairKey } from './lib/import/merge'
+import { DuplicatesDialog } from './components/DuplicatesDialog'
+
+// Pairs you said are different, so the check stops offering them on this device.
+const NOT_SAME_KEY = 'durlin-cc:not-duplicates'
+const readNotSame = (): string[] => {
+  try { return JSON.parse(localStorage.getItem(NOT_SAME_KEY) ?? '[]') } catch { return [] }
+}
 
 // The CSV reader is only needed when importing.
 const ImportDialog = lazy(() => import('./components/ImportDialog').then((m) => ({ default: m.ImportDialog })))
@@ -33,6 +41,18 @@ export default function App() {
   const [importOpen, setImportOpen] = useState(false)
   const [unreadHidden, setUnreadHidden] = useState(0)
   const feedsRef = useRef<HTMLElement>(null)
+  const [notSame, setNotSame] = useState(readNotSame)
+  const [dupesOpen, setDupesOpen] = useState(false)
+  const [dupesHidden, setDupesHidden] = useState(0)
+  const pairs = useMemo(
+    () => findDuplicates(store).filter((p) => !notSame.includes(pairKey(p)) && !notSame.includes(`${p.drop.id}|${p.keep.id}`)),
+    [store, notSame],
+  )
+  const setAside = (key: string) => {
+    const next = [...notSame, key]
+    setNotSame(next)
+    try { localStorage.setItem(NOT_SAME_KEY, JSON.stringify(next)) } catch { /* kept for this visit only */ }
+  }
 
   const open = (f: TabFilter) => {
     go(f)
@@ -54,7 +74,7 @@ export default function App() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 max-sm:space-y-3 max-sm:py-3 sm:px-6">
-      <Header onImport={openImport} onExport={() => downloadText(exportFilename(new Date()), exportJson(store), 'application/json')} onQuickAdd={quickAdd} onClear={clearAll} sync={sync} />
+      <Header onImport={openImport} onExport={() => downloadText(exportFilename(new Date()), exportJson(store), 'application/json')} onQuickAdd={quickAdd} onClear={clearAll} onDuplicates={() => setDupesOpen(true)} sync={sync} />
       <KpiBar kpis={computeKpis(store, now)} onSelect={openKpi} />
       <section ref={feedsRef} aria-label="Feeds">
         <FeedTabs
@@ -78,6 +98,7 @@ export default function App() {
       {viewing && viewed && !form && (
         <RecordDetails feed={viewing.feed} record={viewed} onClose={() => setViewing(null)} onEdit={() => { setViewing(null); edit(viewing.feed, viewed) }} />
       )}
+      {dupesOpen && <DuplicatesDialog open onClose={() => setDupesOpen(false)} pairs={pairs} dispatch={dispatch} onNotSame={setAside} />}
       {form && <RecordForm open mode={form} onClose={() => setForm(null)} dispatch={dispatch} />}
       <div className="fixed bottom-4 right-4 z-40 space-y-2 max-sm:left-4">
         {warningOpen && warning && <Toast message={warning} onDismiss={() => setWarningOpen(false)} />}
@@ -91,6 +112,13 @@ export default function App() {
               {sync.unread.map((u) => <li key={u.id} className="wrap-anywhere">{u.label}: {u.reason}</li>)}
             </ul>
           </Toast>
+        )}
+        {!dupesOpen && pairs.length > dupesHidden && (
+          <Toast
+            message={`${pairs.length} possible ${pairs.length === 1 ? 'duplicate' : 'duplicates'} on the dashboard.`}
+            action={{ label: 'Review', onClick: () => setDupesOpen(true) }}
+            onDismiss={() => setDupesHidden(pairs.length)}
+          />
         )}
         {sync.inboxError && <Toast message="Couldn't check the daily search for new items. It tries again when you come back to this tab." />}
         {sync.status === 'error' && sync.error && <Toast tone="danger" message={`Sync problem: ${sync.error}`} action={{ label: 'Try again', onClick: sync.retry }} />}

@@ -99,3 +99,28 @@ test('unreadable daily-search items are counted and can be discarded', async () 
   await userEvent.click(screen.getByRole('button', { name: 'Discard' }))
   expect(sync.discardUnread).toHaveBeenCalled()
 })
+
+test('two copies of one event: a note offers a review, and keeping one merges them', async () => {
+  const copy = (id: string, name: string, date: string) => ({
+    id, createdAt: '2026-12-15T00:00:00.000Z', updatedAt: '2026-12-15T00:00:00.000Z', source: 'auto', name, date,
+    location: 'Trivandrum', targetAudience: 'Startups', url: 'https://e.example/tour', checklist: [], attending: false,
+  })
+  const twice = () => saveStore(localStorage, { version: 1, tenders: [], leads: [], events: [copy('e1', 'KSUM Innovation Tour (Trivandrum edition)', '2026-12-18T18:30:00.000Z'), copy('e2', 'KSUM Innovation Tour 2026, Trivandrum session', '2026-12-19T05:30:00.000Z')], deleted: [] } as Store)
+  twice()
+  const { unmount } = render(<App />)
+  await userEvent.click(within(screen.getByText(/1 possible duplicate/i).closest('[role=status]')!).getByRole('button', { name: 'Review' }))
+  await userEvent.click(within(screen.getByRole('group', { name: /event/i })).getAllByRole('button', { name: /keep this one/i })[1])
+  expect(saved().events.map((e) => e.id)).toEqual(['e2'])
+  expect(screen.getByRole('dialog')).toHaveTextContent(/no possible duplicates/i)
+  unmount()
+
+  // "Not the same" is remembered, and the menu still opens the check.
+  localStorage.clear()
+  twice()
+  render(<App />)
+  await menu(/find duplicates/i)
+  await userEvent.click(screen.getByRole('button', { name: /not the same/i }))
+  await userEvent.click(screen.getByRole('button', { name: 'Done' }))
+  expect(screen.queryByText(/possible duplicate/i)).not.toBeInTheDocument()
+  expect(saved().events).toHaveLength(2)
+})

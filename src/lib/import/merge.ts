@@ -1,5 +1,5 @@
 import { DEFAULT_CHECKLIST, USER_OWNED, newId } from '../../types'
-import type { Feed, Store, AnyRecord } from '../../types'
+import type { Feed, Store, AnyRecord, ChecklistItem } from '../../types'
 import { norm } from '../text'
 import { istDate } from '../dates'
 import type { AnyPartial, Normalized } from './normalize'
@@ -137,4 +137,48 @@ export function mergeImport(store: Store, batches: ImportBatch[], now: Date): { 
     }
   }
   return { store: next, report }
+}
+
+export interface DuplicatePair {
+  feed: Feed
+  /** The suggested record to keep: it has the bid number, or more details. */
+  keep: AnyRecord
+  drop: AnyRecord
+}
+
+export const pairKey = (p: DuplicatePair) => `${p.keep.id}|${p.drop.id}`
+
+type Row = Record<string, unknown>
+const filled = (r: AnyRecord) => Object.entries(r).filter(([k, v]) => !META.includes(k) && !isAtDefault(k, v)).length
+const score = (r: AnyRecord) => ('referenceNo' in r && r.referenceNo ? 1000 : 0) + filled(r)
+const progress = (v: unknown) => (Array.isArray(v) ? (v as ChecklistItem[]).filter((c) => c.done).length : 0)
+
+/** Records already on the dashboard that are the same item twice: same key, or the look-alike rule the daily search uses. */
+export function findDuplicates(store: Store): DuplicatePair[] {
+  const pairs: DuplicatePair[] = []
+  for (const feed of ['tenders', 'leads', 'events'] as Feed[]) {
+    const list = store[feed] as AnyRecord[]
+    const keys = list.map((r) => matchKeys(feed, r).filter((k) => !k.startsWith(`${feed}:id:`)))
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const [a, b] = [list[i], list[j]]
+        if (!keys[i].some((k) => keys[j].includes(k)) && !looksSame(feed, a as AnyPartial, b as AnyPartial)) continue
+        const bFirst = score(b) > score(a) || (score(b) === score(a) && b.createdAt < a.createdAt)
+        pairs.push(bFirst ? { feed, keep: b, drop: a } : { feed, keep: a, drop: b })
+      }
+    }
+  }
+  return pairs
+}
+
+/** The kept record, with gaps filled from the other one. Its own values stay; both sets of notes and your progress survive. */
+export function mergeInto(keep: AnyRecord, drop: AnyRecord): AnyRecord {
+  const out: Row = { ...keep }
+  for (const [k, v] of Object.entries(drop as unknown as Row)) {
+    if (META.includes(k) || isAtDefault(k, v)) continue
+    if (k === 'notes' && out.notes && !String(out.notes).includes(String(v))) out.notes = `${out.notes}\n\n${v}`
+    else if (k === 'checklist') { if (progress(v) > progress(out.checklist)) out.checklist = v }
+    else if (isAtDefault(k, out[k])) out[k] = v
+  }
+  return out as unknown as AnyRecord
 }

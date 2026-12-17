@@ -1,6 +1,6 @@
 import type { Feed, Store, AnyRecord } from '../types'
 import type { AnyPartial } from '../lib/import/normalize'
-import { matchKeys } from '../lib/import/merge'
+import { matchKeys, mergeInto } from '../lib/import/merge'
 import { mergeStores } from '../lib/syncMerge'
 import { emptyStore, withoutSample } from '../lib/storage'
 import { applyInbox, type InboxRow } from '../lib/inbox'
@@ -13,6 +13,7 @@ export type Action =
   | { type: 'sync'; base: Store | null; remote: Store }
   | { type: 'clear' }
   | { type: 'inbox'; rows: InboxRow[] }
+  | { type: 'merge'; feed: Feed; keepId: string; dropId: string }
 
 /** Sample records are dropped whatever the action, so none can come in from a sync, an import or an old device. */
 export const storeReducer = (state: Store, action: Action, now: Date): Store => withoutSample(reduce(state, action, now))
@@ -37,6 +38,19 @@ function reduce(state: Store, action: Action, now: Date): Store {
           r.id === action.id ? { ...r, ...action.patch, updatedAt: now.toISOString() } : r,
         ),
       }
+    case 'merge': {
+      const list = state[action.feed] as AnyRecord[]
+      const [keep, drop] = [list.find((r) => r.id === action.keepId), list.find((r) => r.id === action.dropId)]
+      if (!keep || !drop || keep === drop) return state
+      const merged = { ...mergeInto(keep, drop), updatedAt: now.toISOString() } as AnyRecord
+      const kept = new Set(matchKeys(action.feed, merged))
+      return {
+        ...state,
+        [action.feed]: list.flatMap((r) => (r === keep ? [merged] : r === drop ? [] : [r])),
+        // The dropped copy's keys stop the daily search adding it again.
+        deleted: [...new Set([...state.deleted, ...matchKeys(action.feed, drop).filter((k) => !kept.has(k))])],
+      }
+    }
     case 'remove': {
       const list = state[action.feed] as AnyRecord[]
       const target = list.find((r) => r.id === action.id)
