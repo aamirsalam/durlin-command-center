@@ -34,7 +34,7 @@ test('StrictMode: corrupt value survives load until the user changes something (
 test('blocked storage: app still loads and reports the save problem (I-3)', () => {
   vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw new DOMException('blocked', 'SecurityError') })
   const { result } = renderHook(() => useStore())
-  expect(result.current.store.tenders.length).toBe(14)
+  expect(result.current.store.tenders).toEqual([])
   expect(result.current.warning).toMatch(/blocking site storage/i)
   expect(result.current.saveError).toBe(true)
 })

@@ -32,6 +32,31 @@ export function matchKeys(feed: Feed, r: AnyPartial): string[] {
   return keys
 }
 
+const FILLER = new Set(['and', 'for', 'the', 'with', 'from'])
+const GENERIC_BUYER = new Set(['government', 'govt', 'department', 'ministry', 'limited', 'ltd', 'india', 'general', 'office'])
+const words = (s: unknown) => new Set(norm(String(s ?? '')).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !FILLER.has(w)))
+
+/** Share of the shorter text's words that the longer one also has. */
+function overlap(a: unknown, b: unknown, skip = new Set<string>()): number {
+  const [short, long] = [words(a), words(b)].map((s) => new Set([...s].filter((w) => !skip.has(w)))).sort((x, y) => x.size - y.size)
+  return short.size ? [...short].filter((w) => long.has(w)).length / short.size : 0
+}
+
+/** The daily search finds one tender or event on several websites, reworded. Links alone prove nothing: listing pages are shared. */
+function looksSame(feed: Feed, a: AnyPartial, b: AnyPartial): boolean {
+  const sameUrl = !!a.url && a.url === b.url
+  if (feed === 'tenders') {
+    if (a.referenceNo && b.referenceNo) return false // the exact match already compared these
+    if (!a.deadline || !b.deadline || istDate(a.deadline) !== istDate(b.deadline)) return false
+    return overlap(a.title, b.title) >= 0.8 && (sameUrl || overlap(a.authority, b.authority, GENERIC_BUYER) >= 0.6)
+  }
+  if (feed === 'events') {
+    const days = Math.abs(new Date(a.date ?? NaN).getTime() - new Date(b.date ?? NaN).getTime()) / 86_400_000
+    return sameUrl && days <= 7 && overlap(a.name, b.name) >= 0.8
+  }
+  return false
+}
+
 export const newRecordDefaults = (feed: Feed): AnyPartial =>
   feed === 'tenders'
     ? { status: 'New', estimatedValue: null, primeContractorMatch: false }
@@ -73,7 +98,12 @@ export function mergeImport(store: Store, batches: ImportBatch[], now: Date): { 
       }
       const inc = item.record
       const keys = matchKeys(feed, inc)
-      const hit = keys.map((k) => index.get(k)).find((i) => i !== undefined)
+      const exact = keys.map((k) => index.get(k)).find((i) => i !== undefined)
+      let hit = exact
+      if (hit === undefined && inc.source === 'auto' && !keys.some((k) => deleted.has(k))) {
+        const alike = list.flatMap((r, i) => (looksSame(feed, r as AnyPartial, inc) ? [i] : []))
+        if (alike.length === 1) hit = alike[0] // more than one: don't guess
+      }
 
       if (hit === undefined) {
         if (keys.some((k) => deleted.has(k))) {
@@ -91,6 +121,7 @@ export function mergeImport(store: Store, batches: ImportBatch[], now: Date): { 
       const patch: Record<string, unknown> = {}
       for (const [k, v] of Object.entries(inc)) {
         if (META.includes(k)) continue
+        if (exact === undefined && !isAtDefault(k, cur[k])) continue // a look-alike only fills gaps
         if (owned.includes(k)) {
           if (k !== 'checklist' && isAtDefault(k, cur[k]) && !same(cur[k], v)) patch[k] = v
         } else if (!same(cur[k], v)) patch[k] = v

@@ -1,20 +1,18 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { Upload, Download, Plus, MoreHorizontal, RotateCcw, Trash2, LogOut, Eraser } from 'lucide-react'
+import { Upload, Download, Plus, MoreHorizontal, Trash2, LogOut } from 'lucide-react'
 import { Button } from './ui/Button'
 import { ConfirmDialog } from './ui/ConfirmDialog'
 import { cx } from './ui/cx'
 import { SyncControl } from './SyncControl'
 import type { CloudSync } from '../state/useCloudSync'
 
-type Danger = 'sample' | 'reset' | 'clear'
+type Danger = 'clear'
 
-export function Header({ onImport, onExport, onQuickAdd, onReset, onClear, onRemoveSample, sync }: {
+export function Header({ onImport, onExport, onQuickAdd, onClear, sync }: {
   onImport: () => void
   onExport: () => void
   onQuickAdd: () => void
-  onReset: () => void
   onClear: () => void
-  onRemoveSample: () => void
   sync: CloudSync
 }) {
   const [menu, setMenu] = useState(false)
@@ -57,18 +55,6 @@ export function Header({ onImport, onExport, onQuickAdd, onReset, onClear, onRem
 
   const where = sync.email ? 'on all your signed-in devices' : 'in this browser'
   const COPY: Record<Danger, { title: string; message: string; label: string; run: () => void }> = {
-    sample: {
-      title: 'Remove sample data?',
-      message: `This deletes the sample tenders, leads and events that came with the app ${where}. Everything you added, imported or the daily search found stays.`,
-      label: 'Remove sample data',
-      run: onRemoveSample,
-    },
-    reset: {
-      title: 'Reset to sample data?',
-      message: `This replaces every tender, lead and event ${where} with the sample ones. Export first if you want to keep your data.`,
-      label: 'Reset',
-      run: onReset,
-    },
     clear: {
       title: 'Clear all data?',
       message: `This deletes every tender, lead and event ${where}. It can't be undone unless you have an export.`,
@@ -104,12 +90,6 @@ export function Header({ onImport, onExport, onQuickAdd, onReset, onClear, onRem
               </button>
               <button role="menuitem" tabIndex={-1} type="button" onClick={pick(onExport)} className={cx(item, 'sm:hidden')}>
                 <Download aria-hidden className="size-4" />Export
-              </button>
-              <button role="menuitem" tabIndex={-1} type="button" onClick={pick(() => setConfirm('sample'))} className={item}>
-                <Eraser aria-hidden className="size-4" />Remove sample data
-              </button>
-              <button role="menuitem" tabIndex={-1} type="button" onClick={pick(() => setConfirm('reset'))} className={item}>
-                <RotateCcw aria-hidden className="size-4" />Reset to sample data
               </button>
               <button role="menuitem" tabIndex={-1} type="button" onClick={pick(() => setConfirm('clear'))} className={cx(item, 'text-rose-300! hover:bg-rose-500/10!')}>
                 <Trash2 aria-hidden className="size-4" />Clear all data

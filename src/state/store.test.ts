@@ -27,21 +27,21 @@ test('replace swaps the whole store', () => {
   expect(storeReducer(withTender, { type: 'replace', store: emptyStore() }, now)).toEqual(emptyStore())
 })
 
-test('removeSample drops sample records and keeps the rest', () => {
+test('sample records never get in: not from another device, a sync or an import', () => {
   const sample = { ...tender, id: 's1', source: 'sample' } as Tender
   const auto = { ...tender, id: 'a1', source: 'auto' } as Tender
-  const start: Store = { ...emptyStore(), tenders: [sample, tender, auto], deleted: ['x'] }
-  const s = storeReducer(start, { type: 'removeSample' }, now)
-  expect(s.tenders.map((t) => t.id)).toEqual(['t1', 'a1'])
-  expect(s.deleted).toEqual(['x'])
+  const remote: Store = { ...emptyStore(), tenders: [sample, tender, auto], deleted: ['x'] }
+  const replaced = storeReducer(emptyStore(), { type: 'replace', store: remote }, now)
+  expect(replaced.tenders.map((t) => t.id)).toEqual(['t1', 'a1'])
+  expect(replaced.deleted).toEqual(['x'])
+  expect(storeReducer(emptyStore(), { type: 'sync', base: null, remote }, now).tenders.map((t) => t.id)).toEqual(['t1', 'a1'])
+  expect(storeReducer(emptyStore(), { type: 'add', feed: 'tenders', record: sample }, now).tenders).toEqual([])
+})
+
+test('a store without sample records is returned unchanged', () => {
+  expect(storeReducer(withTender, { type: 'replace', store: withTender }, now)).toBe(withTender)
 })
 
 test('clear empties the lists but remembers what you deleted', () => {
   expect(storeReducer({ ...withTender, deleted: ['tenders:ref:x'] }, { type: 'clear' }, now)).toEqual({ ...emptyStore(), deleted: ['tenders:ref:x'] })
-})
-
-test('reset brings the sample back and forgets only its own deletions', () => {
-  const s = storeReducer({ ...emptyStore(), deleted: ['tenders:ref:x', 'tenders:id:t1'] }, { type: 'reset', sample: withTender }, now)
-  expect(s.tenders).toEqual([tender])
-  expect(s.deleted).toEqual(['tenders:ref:x'])
 })

@@ -34,8 +34,9 @@ npm run build
 - If two devices change things at the same time, the changes are merged record by record. When both change the same field, the later edit wins.
 - **Sign out** saves your changes, then empties this browser. If they can't be saved, you stay signed in.
 - Items the daily search finds are cleared from the inbox only after they're saved. Ones the dashboard can't read stay there, and you see how many.
-- While signed in, **Clear all data** and **Reset to sample data** affect every signed-in device.
-- On first run the dashboard loads sample Kerala data. The lead companies and contacts are fictional. Use **⋯ → Clear all data** to start empty.
+- While signed in, **Clear all data** affects every signed-in device.
+- The dashboard starts empty. It has no sample data: records marked `source: "sample"` (from older versions) are dropped when they are loaded, synced or imported.
+- Saved to an iPhone home screen, it shows the Durlin "D" icon (`public/apple-touch-icon.png`).
 - **Export** downloads a JSON backup. Importing that file into an empty dashboard restores it exactly.
 
 ## Importing research

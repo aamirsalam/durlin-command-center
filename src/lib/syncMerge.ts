@@ -31,7 +31,7 @@ function mergeRecord(base: AnyRecord | undefined, local: AnyRecord, remote: AnyR
  * unless it was explicitly deleted.
  */
 export function mergeStores(base: Store | null, local: Store, remote: Store): Store {
-  // A tombstone in the common copy that one side lacks was lifted there (Reset to sample data).
+  // A tombstone in the common copy that one side lacks was lifted on that side.
   const [was, lDel, rDel] = [new Set(base?.deleted), new Set(local.deleted), new Set(remote.deleted)]
   const deleted = [...new Set([...rDel, ...lDel])].filter((k) => !was.has(k) || (lDel.has(k) && rDel.has(k)))
   const gone = new Set(deleted)

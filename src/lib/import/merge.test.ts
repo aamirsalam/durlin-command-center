@@ -115,3 +115,48 @@ test('matchKeys', () => {
   expect(matchKeys('tenders', baseTender())).toEqual(['tenders:id:t1', 'tenders:ref:gem/1', 'tenders:ta:ams portal|ksitm'])
   expect(matchKeys('events', baseEvent())).toEqual(['events:id:e1', 'events:nd:ksum mixer|2026-12-15'])
 })
+
+describe('look-alikes from the daily search', () => {
+  const add = (feed: 'tenders' | 'events', ...records: object[]) => {
+    let store = emptyStore()
+    for (const r of records) store = mergeImport(store, [{ feed, items: [ok({ source: 'auto', ...r })] }], now).store
+    return store[feed] as unknown as Record<string, unknown>[]
+  }
+  const hll = {
+    title: 'Hiring of Consultants - Milestone/Deliverable Based - Implementation of an Integrated Cloud-Based Project Management Software with Licenses, Customization and Post-Implementation Support',
+    authority: 'HLL Lifecare Limited (Thiruvananthapuram)', deadline: '2026-12-21T10:30:00.000Z', url: 'https://a.example/1', referenceNo: 'GEM/2026/B/8384310',
+  }
+  const hllCopy = {
+    title: 'Implementation of an Integrated Cloud-Based Project Management Software with licenses, customization and post-implementation support',
+    authority: 'HLL Lifecare Limited, Thiruvananthapuram', deadline: '2026-12-21T11:30:00.000Z', url: 'https://b.example/2',
+  }
+  const tour = { name: 'Kerala Startup Mission Innovation Tour (Trivandrum edition)', date: '2026-12-18', url: 'https://e.example/tour' }
+
+  test('the same tender from another website is not added, and keeps its first title', () => {
+    expect(add('tenders', hll, hllCopy)).toMatchObject([{ title: hll.title, referenceNo: hll.referenceNo }])
+  })
+  test('a later copy fills in the missing bid number', () => {
+    expect(add('tenders', hllCopy, hll)).toMatchObject([{ title: hllCopy.title, url: hllCopy.url, referenceNo: hll.referenceNo }])
+  })
+  test('different bid numbers are different tenders', () => {
+    expect(add('tenders', hll, { ...hllCopy, referenceNo: 'GEM/2026/B/1' })).toHaveLength(2)
+  })
+  test('another buyer, closing day or subject is a different tender', () => {
+    expect(add('tenders', hll, { ...hllCopy, authority: 'Kerala Water Authority' })).toHaveLength(2)
+    expect(add('tenders', hll, { ...hllCopy, deadline: '2026-12-28T11:30:00.000Z' })).toHaveLength(2)
+    expect(add('tenders', hll, { ...hllCopy, title: 'Annual maintenance of hospital website' })).toHaveLength(2)
+  })
+  test('when two tenders fit, the copy is added rather than guessed', () => {
+    expect(add('tenders', hll, { ...hll, title: `${hll.title} (Phase 2)`, referenceNo: 'GEM/2026/B/2', url: 'https://a.example/3' }, hllCopy)).toHaveLength(3)
+  })
+  test('the same event with a reworded name and a nearby date is not added', () => {
+    expect(add('events', tour, { ...tour, name: 'Kerala Startup Mission Innovation Tour 2026, Trivandrum session', date: '2026-12-19' })).toMatchObject([{ name: tour.name, date: tour.date }])
+  })
+  test('different events on one listing page, and next year\'s edition, are added', () => {
+    expect(add('events', tour, { ...tour, name: 'Founders Huddle Kochi' })).toHaveLength(2)
+    expect(add('events', tour, { ...tour, date: '2027-12-18' })).toHaveLength(2)
+  })
+  test('your own imports are only matched exactly', () => {
+    expect(add('tenders', hll, { ...hllCopy, source: 'import' })).toHaveLength(2)
+  })
+})

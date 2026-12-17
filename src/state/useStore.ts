@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { Store } from '../types'
-import { loadStore, saveStore, isStore, BLOCKED_WARNING, STORAGE_KEY } from '../lib/storage'
-import { buildSampleData } from '../lib/sampleData'
+import { loadStore, saveStore, isStore, emptyStore, BLOCKED_WARNING, STORAGE_KEY } from '../lib/storage'
 import { storeReducer, type Action } from './store'
 
 /** localStorage can throw on access when the browser blocks site data. */
@@ -16,7 +15,7 @@ function getStorage(): Storage | null {
 export function useStore() {
   const [initial] = useState(() => {
     const storage = getStorage()
-    if (!storage) return { storage, store: buildSampleData(new Date()), warning: BLOCKED_WARNING, blocked: true }
+    if (!storage) return { storage, store: emptyStore(), warning: BLOCKED_WARNING, blocked: true }
     return { storage, ...loadStore(storage, new Date()) }
   })
   const [store, rawDispatch] = useReducer((s: Store, a: Action) => storeReducer(s, a, new Date()), initial.store)
@@ -50,9 +49,7 @@ export function useStore() {
     return () => window.removeEventListener('storage', onStorage)
   }, [])
 
-  const resetToSample = useCallback(() => dispatch({ type: 'reset', sample: buildSampleData(new Date()) }), [dispatch])
   const clearAll = useCallback(() => dispatch({ type: 'clear' }), [dispatch])
 
-  const removeSample = useCallback(() => dispatch({ type: 'removeSample' }), [dispatch])
-  return { store, dispatch, warning: initial.warning, saveError, resetToSample, clearAll, removeSample }
+  return { store, dispatch, warning: initial.warning, saveError, clearAll }
 }

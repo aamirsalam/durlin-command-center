@@ -1,9 +1,18 @@
 import type { Store } from '../types'
-import { buildSampleData } from './sampleData'
 
 export const STORAGE_KEY = 'durlin-cc:v1'
 
 export const emptyStore = (): Store => ({ version: 1, tenders: [], leads: [], events: [], deleted: [] })
+
+/**
+ * The app once came with sample records (`source: 'sample'`). They are dropped wherever data comes in,
+ * so an old device or an old export can't bring them back. Returns the same object when there are none.
+ */
+export function withoutSample(s: Store): Store {
+  const keep = <T extends { source: string }>(list: T[]) => list.filter((r) => r.source !== 'sample')
+  if (![...s.tenders, ...s.leads, ...s.events].some((r) => r.source === 'sample')) return s
+  return { ...s, tenders: keep(s.tenders), leads: keep(s.leads), events: keep(s.events) }
+}
 
 export function isStore(v: unknown): v is Store {
   const s = v as Store
@@ -14,19 +23,19 @@ export function isStore(v: unknown): v is Store {
 }
 
 export const BLOCKED_WARNING =
-  "This browser is blocking site storage, so nothing you change here will be saved. Showing sample data. Allow site data for this page, or export before closing the tab."
+  "This browser is blocking site storage, so nothing you change here will be saved. Allow site data for this page, or export before closing the tab."
 
 export function loadStore(storage: Storage, now: Date): { store: Store; warning?: string; blocked?: boolean } {
   let raw: string | null
   try {
     raw = storage.getItem(STORAGE_KEY)
   } catch {
-    return { store: buildSampleData(now), warning: BLOCKED_WARNING, blocked: true }
+    return { store: emptyStore(), warning: BLOCKED_WARNING, blocked: true }
   }
-  if (raw === null) return { store: buildSampleData(now) }
+  if (raw === null) return { store: emptyStore() }
   try {
     const parsed = JSON.parse(raw)
-    if (isStore(parsed)) return { store: parsed }
+    if (isStore(parsed)) return { store: withoutSample(parsed) }
   } catch {
     // fall through to the corrupt path
   }

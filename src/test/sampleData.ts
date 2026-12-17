@@ -1,6 +1,6 @@
 import { DEFAULT_CHECKLIST, newId } from '../types'
 import type { Store, Tender, Lead, EventItem } from '../types'
-import { istDate, parseDate } from './dates'
+import { istDate, parseDate } from '../lib/dates'
 
 const H = 3600_000
 

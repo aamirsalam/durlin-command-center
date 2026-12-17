@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { loadStore } from './lib/storage'
+import { loadStore, saveStore } from './lib/storage'
+import { buildSampleData } from './test/sampleData'
+import type { Store } from './types'
 
 const sync = vi.hoisted(() => ({
   status: 'signed-out', error: undefined, email: undefined, found: 0, unread: [], inboxError: false,
@@ -19,8 +21,15 @@ const menu = async (name: RegExp) => {
   await userEvent.click(screen.getByRole('menuitem', { name }))
 }
 const saved = () => loadStore(localStorage, new Date()).store
+/** The test records, saved as your own: sample records are dropped on load. */
+const seed = () => {
+  const s = buildSampleData(new Date())
+  const own = <T extends { source: string }>(l: T[]) => l.map((x) => ({ ...x, source: 'manual' }))
+  saveStore(localStorage, { ...s, tenders: own(s.tenders), leads: own(s.leads), events: own(s.events) } as Store)
+}
 
 test('clear all asks first, then empties the dashboard', async () => {
+  seed()
   render(<App />)
   await menu(/clear all data/i)
   expect(screen.getByRole('dialog')).toHaveTextContent('in this browser')
@@ -41,11 +50,11 @@ test('signed in, the warning says every device is affected, and you can sign out
   expect(sync.signOut).toHaveBeenCalled()
 })
 
-test('remove sample data leaves nothing of the sample', async () => {
+test('a new browser starts empty, with no sample data to load', async () => {
   render(<App />)
-  await menu(/remove sample data/i)
-  await userEvent.click(screen.getByRole('button', { name: 'Remove sample data' }))
-  expect(saved()).toMatchObject({ tenders: [], leads: [], events: [] })
+  expect(screen.getByRole('tab', { name: /tenders/i })).toHaveTextContent(/Tenders\s*0/)
+  await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
+  expect(screen.queryByRole('menuitem', { name: /sample/i })).not.toBeInTheDocument()
 })
 
 test('the menu and the tabs work from the keyboard', async () => {
@@ -66,6 +75,7 @@ test('the menu and the tabs work from the keyboard', async () => {
 
 test('a KPI card opens exactly the list it counted, whatever was filtered before', async () => {
   window.history.replaceState(null, '', '/?portal=KSUM&status=Passed')
+  seed()
   render(<App />)
   const card = screen.getByRole('button', { name: /Active tenders/ })
   const count = Number(card.textContent!.match(/\d+/)![0])
@@ -74,6 +84,7 @@ test('a KPI card opens exactly the list it counted, whatever was filtered before
 })
 
 test('a row opens its details, and Edit opens the form', async () => {
+  seed()
   render(<App />)
   const title = saved().tenders[0].title
   await userEvent.click(screen.getByRole('button', { name: title }))

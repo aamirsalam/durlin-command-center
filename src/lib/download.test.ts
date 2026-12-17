@@ -1,5 +1,5 @@
 import { exportJson, exportFilename } from './download'
-import { buildSampleData } from './sampleData'
+import { buildSampleData } from '../test/sampleData'
 import { emptyStore } from './storage'
 import { parseFile } from './import/parse'
 import { normalizeRow } from './import/normalize'

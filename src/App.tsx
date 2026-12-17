@@ -21,7 +21,7 @@ import { PANEL_ID, tabId, type TabFilter } from './components/nav'
 const ImportDialog = lazy(() => import('./components/ImportDialog').then((m) => ({ default: m.ImportDialog })))
 
 export default function App() {
-  const { store, dispatch, warning, saveError, resetToSample, clearAll, removeSample } = useStore()
+  const { store, dispatch, warning, saveError, clearAll } = useStore()
   const sync = useCloudSync(store, dispatch)
   const now = useNow()
   const { view, update, go } = useView()
@@ -54,7 +54,7 @@ export default function App() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 max-sm:space-y-3 max-sm:py-3 sm:px-6">
-      <Header onImport={openImport} onExport={() => downloadText(exportFilename(new Date()), exportJson(store), 'application/json')} onQuickAdd={quickAdd} onReset={resetToSample} onClear={clearAll} onRemoveSample={removeSample} sync={sync} />
+      <Header onImport={openImport} onExport={() => downloadText(exportFilename(new Date()), exportJson(store), 'application/json')} onQuickAdd={quickAdd} onClear={clearAll} sync={sync} />
       <KpiBar kpis={computeKpis(store, now)} onSelect={openKpi} />
       <section ref={feedsRef} aria-label="Feeds">
         <FeedTabs

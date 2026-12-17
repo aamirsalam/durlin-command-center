@@ -3,10 +3,18 @@ import { fakeStorage } from '../test/fakeStorage'
 
 const now = new Date('2026-12-10T04:30:00Z')
 
-test('first run seeds sample data', () => {
+test('first run starts empty', () => {
   const { store, warning } = loadStore(fakeStorage(), now)
-  expect([store.tenders.length, store.leads.length, store.events.length]).toEqual([14, 12, 6])
+  expect(store).toEqual(emptyStore())
   expect(warning).toBeUndefined()
+})
+
+test('sample records left in a saved store are dropped on load', () => {
+  const rec = { id: 'a', createdAt: '', updatedAt: '', title: 'T', authority: 'A' }
+  const saved = { version: 1, tenders: [{ ...rec, source: 'sample' }, { ...rec, id: 'b', source: 'auto' }], leads: [{ id: 'l', source: 'sample' }], events: [], deleted: [] }
+  const { store } = loadStore(fakeStorage({ [STORAGE_KEY]: JSON.stringify(saved) }), now)
+  expect(store.tenders.map((t) => t.id)).toEqual(['b'])
+  expect(store.leads).toEqual([])
 })
 
 test('loads a saved store', () => {
@@ -46,10 +54,11 @@ test('failed backup of a corrupt value does not claim it was kept (I-2)', () => 
   expect(s.getItem(STORAGE_KEY)).toBe('{not json')
 })
 
-test('storage that throws on read loads sample data with a warning (I-3)', () => {
+test('storage that throws on read starts empty with a warning (I-3)', () => {
   const s = fakeStorage()
   s.getItem = () => { throw new DOMException('blocked', 'SecurityError') }
   const { store, warning } = loadStore(s, now)
-  expect(store.tenders.length).toBe(14)
+  expect(store).toEqual(emptyStore())
+  expect(warning).not.toMatch(/sample/i)
   expect(warning).toMatch(/blocking site storage/i)
 })
