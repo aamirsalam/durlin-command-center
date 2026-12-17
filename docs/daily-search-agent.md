@@ -33,7 +33,7 @@ Your job: find new, real, open opportunities and add them to the dashboard's inb
 ## What to look for
 
 1. **Tenders** (most important). IT, software, cloud, data, AI, maintenance and digital-services tenders that a small Kerala IT firm could bid for or subcontract on.
-   Sources: Kerala e-Tenders (etenders.kerala.gov.in), CPPP (eprocure.gov.in), GeM (gem.gov.in), KSUM, Kerala State IT Mission, Kerala government department sites, and other central or state government portals.
+   Sources: Kerala e-Tenders (etenders.kerala.gov.in), CPPP (eprocure.gov.in), GeM (gem.gov.in), KSUM, Kerala State IT Mission, Kerala government department sites, newspaper tender adverts, and other central or state government portals.
    Tenders, work orders, RFQs and RFPs published in the last 7 days (prefer the last 48 hours) whose bid deadline is still in the future. Prioritise Kerala (state departments, local bodies, universities, PSUs); include national ones that can be delivered remotely.
 2. **Events**. Upcoming startup, tech, government-IT and industry events in Kerala (and major Indian ones worth travelling to): KSUM, Technopark, Infopark, Cyberpark, TiE Kerala, NASSCOM, government IT summits.
 3. **Leads**. Companies with a visible signal that they need Durlin's services: recently won a large government IT tender (a prime that may need subcontractors), hiring DevOps/SRE or senior support, support lead, cloud support or cloud operations staff, migrating ERP or to the cloud, or announcing a project needing production support. Kerala-based first.
