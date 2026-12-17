@@ -110,8 +110,8 @@ returns bigint language sql security definer set search_path = '' as $$
     ),
     timeout_milliseconds := 140000
   )
-  -- Steps 0-15 are GeM. After two failures in a row, leave GeM alone; the PC covers the rest.
-  where step > 15 or dry or 2 > (
+  -- Steps 0-21 are GeM. After two failures in a row, leave GeM alone; the PC covers the rest.
+  where step > 21 or dry or 2 > (
     select count(*) from (
       select r.report from private.tender_fetch_runs r
       where r.report ->> 'source' like 'GeM:%' and r.ran_at > now() - interval '1 hour'
@@ -122,7 +122,7 @@ $$;
 revoke all on function private.run_tender_fetch(integer, boolean) from public, anon, authenticated;
 revoke all on function private.check_tender_fetch_key(text) from public, anon, authenticated;
 
--- 18 steps, one a minute from 06:30 to 06:47 India time (01:00 UTC), before the 7 am search.
--- GeM drops most connections from this server, so expect steps 0-15 to fail often. The PC then covers them.
-select cron.schedule('fetch-tenders', '0-17 1 * * *',
+-- 24 steps, one a minute from 06:30 to 06:53 India time (01:00 UTC), before the 7 am search.
+-- GeM drops most connections from this server, so expect steps 0-21 to fail often. The PC then covers them.
+select cron.schedule('fetch-tenders', '0-23 1 * * *',
   $$select private.run_tender_fetch(extract(minute from now())::integer)$$);
