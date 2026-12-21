@@ -35,6 +35,42 @@ create table if not exists private.ingest_keys (
   key_hash text not null
 );
 
+-- Same rules as companyNames() in src/lib/import/merge.ts.
+create or replace function private.bare_company(s text)
+returns text language plpgsql immutable set search_path = '' as $$
+declare
+  w text[];
+  legal text[] := array['p','pvt','private','ltd','limited','llp','inc','co','corp'];
+begin
+  w := array_remove(regexp_split_to_array(lower(replace(coalesce(s, ''), '&', ' and ')), '[^[:alnum:]]+'), '');
+  while coalesce(array_length(w, 1), 0) > 1 and w[array_length(w, 1)] = any (legal) loop
+    w := w[1:array_length(w, 1) - 1];
+  end loop;
+  return coalesce(array_to_string(w, ' '), '');
+end;
+$$;
+
+create or replace function private.company_names(c text)
+returns text[] language sql immutable set search_path = '' as $$
+  select coalesce(array_agg(distinct n), '{}')
+  from (
+    select private.bare_company(regexp_replace(coalesce(c, ''), '\([^)]*\)', ' ', 'g')) as n
+    union all
+    select b from (
+      select private.bare_company(m[1]) as b
+      from regexp_matches(coalesce(c, ''), '\(([^)]*)\)', 'g') as m
+    ) x
+    where b <> '' and position(' ' in b) = 0
+      and not b = any (array['p','pvt','private','ltd','limited','llp','inc','co','corp'])
+  ) s
+  where length(n) >= 3;
+$$;
+
+revoke all on function private.bare_company(text) from public;
+revoke all on function private.company_names(text) from public;
+
+-- The daily search agent can't re-add a company that is already a lead, was deleted,
+-- or is waiting in the inbox, under another suffix, city or short name. Returns how many were stored.
 create or replace function public.add_to_inbox(passphrase text, items jsonb)
 returns integer
 language plpgsql
@@ -42,8 +78,11 @@ security definer
 set search_path = ''
 as $$
 declare
-  uid uuid;
-  n   integer;
+  uid   uuid;
+  n     integer := 0;
+  e     jsonb;
+  names text[];
+  known text[];
 begin
   if length(coalesce(passphrase, '')) < 32 then
     raise exception 'not allowed';
@@ -66,11 +105,36 @@ begin
     raise exception 'inbox is full; open the dashboard to empty it';
   end if;
 
-  insert into public.inbox (user_id, feed, item)
-  select uid, e ->> 'feed', e -> 'item'
-  from jsonb_array_elements(items) e;
+  known := array(
+    select unnest(private.company_names(l ->> 'company'))
+    from public.dashboards d, jsonb_array_elements(coalesce(d.data -> 'leads', '[]')) l
+    where d.user_id = uid
+    union
+    select substr(k, 10)
+    from public.dashboards d, jsonb_array_elements_text(coalesce(d.data -> 'deleted', '[]')) k
+    where d.user_id = uid and k like 'leads:co:%'
+    union
+    select unnest(private.company_names(substring(k from '^leads:cc:(.*)\|[^|]*$')))
+    from public.dashboards d, jsonb_array_elements_text(coalesce(d.data -> 'deleted', '[]')) k
+    where d.user_id = uid and k like 'leads:cc:%'
+    union
+    select unnest(private.company_names(i.item ->> 'company'))
+    from public.inbox i
+    where i.user_id = uid and i.feed = 'leads'
+  );
 
-  get diagnostics n = row_count;
+  for e in select value from jsonb_array_elements(items) loop
+    if e ->> 'feed' = 'leads' then
+      names := private.company_names(e -> 'item' ->> 'company');
+      if names && known then
+        continue;
+      end if;
+      known := known || names;
+    end if;
+    insert into public.inbox (user_id, feed, item) values (uid, e ->> 'feed', e -> 'item');
+    n := n + 1;
+  end loop;
+
   return n;
 end;
 $$;
