@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Search, FileText, Building2, CalendarDays } from 'lucide-react'
 import type { Feed } from '../types'
 import { PANEL_ID, tabId } from './nav'
@@ -17,6 +17,23 @@ export function FeedTabs({ active, counts, onChange, search, onSearch }: {
   search: string
   onSearch: (s: string) => void
 }) {
+  const list = useRef<HTMLDivElement>(null)
+  const [line, setLine] = useState<{ x: number; w: number; moved: boolean } | null>(null)
+  useLayoutEffect(() => {
+    const el = list.current
+    if (!el) return
+    const place = () => {
+      const tab = el.querySelector<HTMLElement>('[aria-selected="true"]')
+      if (!tab?.offsetWidth) return setLine(null)
+      setLine((was) => ({ x: tab.offsetLeft, w: tab.offsetWidth, moved: was !== null }))
+    }
+    place()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(place)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [active, counts])
+
   const onKey = (e: KeyboardEvent) => {
     const at = TABS.findIndex((t) => t.feed === active)
     const to = { ArrowRight: (at + 1) % TABS.length, ArrowLeft: (at + TABS.length - 1) % TABS.length, Home: 0, End: TABS.length - 1 }[e.key]
@@ -27,7 +44,7 @@ export function FeedTabs({ active, counts, onChange, search, onSearch }: {
   }
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-800">
-      <div role="tablist" aria-label="Feeds" onKeyDown={onKey} className="flex gap-0.5">
+      <div ref={list} role="tablist" aria-label="Feeds" onKeyDown={onKey} className="relative flex gap-0.5">
         {TABS.map(({ feed, label, icon: Icon }) => (
           <button
             key={feed}
@@ -40,7 +57,7 @@ export function FeedTabs({ active, counts, onChange, search, onSearch }: {
             onClick={() => onChange(feed)}
             className={cx(
               'tap -mb-px flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-2.5 sm:px-3 text-sm transition-[color] duration-150',
-              active === feed ? 'border-gold-400 text-ink-50' : 'border-transparent text-ink-400 hover:text-ink-200',
+              active === feed ? (line ? 'border-transparent text-ink-50' : 'border-gold-400 text-ink-50') : 'border-transparent text-ink-400 hover:text-ink-200',
             )}
           >
             <Icon aria-hidden className="hidden size-4 sm:block" />
@@ -48,6 +65,13 @@ export function FeedTabs({ active, counts, onChange, search, onSearch }: {
             <span className={cx('rounded px-1.5 text-[11px] tabular-nums', active === feed ? 'bg-gold-400/15 text-gold-300' : 'bg-ink-800 text-ink-400')}>{counts[feed]}</span>
           </button>
         ))}
+        {line && (
+          <span
+            aria-hidden
+            className="tab-indicator"
+            style={{ transform: `translateX(${line.x}px) scaleX(${line.w / 100})`, transitionDuration: line.moved ? undefined : '0s' }}
+          />
+        )}
       </div>
       <label className="relative mb-2 block w-full sm:w-64">
         <span className="sr-only">Search {active}</span>

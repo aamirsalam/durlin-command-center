@@ -1,4 +1,4 @@
-import { mergeImport, matchKeys } from './merge'
+import { mergeImport, matchKeys, companyNames } from './merge'
 import { emptyStore } from '../storage'
 import type { Store, Tender, EventItem } from '../../types'
 import type { Normalized } from './normalize'
@@ -158,5 +158,53 @@ describe('look-alikes from the daily search', () => {
   })
   test('your own imports are only matched exactly', () => {
     expect(add('tenders', hll, { ...hllCopy, source: 'import' })).toHaveLength(2)
+  })
+})
+
+describe('leads under another name', () => {
+  const lead = (company: string, city = 'Trivandrum', id = 'l1') => ({
+    id, createdAt: OLD, updatedAt: OLD, source: 'auto' as const, company, city: city as 'Trivandrum',
+    signalType: 'Other' as const, priorityScore: 5, outreachStatus: 'Contacted' as const,
+  })
+  const found = (company: string, city = 'Other') => ok({ company, city, signalType: 'Other', priorityScore: 7, contactName: 'Asha', source: 'auto' })
+
+  test('companyNames drops legal suffixes and reads a one-word short name in brackets', () => {
+    expect(companyNames('Cezen Technologies Pvt Ltd')).toEqual(['cezen technologies'])
+    expect(companyNames('Gaude Business and Infrastructure Solutions (P) Ltd')).toEqual(['gaude business and infrastructure solutions'])
+    expect(companyNames('Value Point Systems Private Limited')).toEqual(['value point systems'])
+    expect(companyNames('Saints & Masters')).toEqual(['saints and masters'])
+    expect(companyNames('Kerala State Electronics Development Corporation Ltd (Keltron)')).toEqual(['kerala state electronics development corporation', 'keltron'])
+    expect(companyNames('Keltron (IT Business Group)')).toEqual(['keltron'])
+  })
+
+  test('the same company with a new suffix and city fills gaps instead of adding a copy', () => {
+    const s = storeWith({ leads: [lead('Cezen Technologies')] })
+    const { store, report } = mergeImport(s, [{ feed: 'leads', items: [found('Cezen Technologies Pvt Ltd')] }], now)
+    expect(store.leads).toHaveLength(1)
+    expect(store.leads[0]).toMatchObject({ company: 'Cezen Technologies', city: 'Trivandrum', priorityScore: 5, contactName: 'Asha', outreachStatus: 'Contacted' })
+    expect(report.leads.updated).toBe(1)
+  })
+
+  test('a short name in brackets matches the company it stands for', () => {
+    const s = storeWith({ leads: [lead('Keltron (IT Business Group)')] })
+    const { store } = mergeImport(s, [{ feed: 'leads', items: [found('Kerala State Electronics Development Corporation Ltd (Keltron)', 'Trivandrum')] }], now)
+    expect(store.leads).toHaveLength(1)
+  })
+
+  test('a lead deleted before name keys existed stays deleted under another suffix', () => {
+    const s = storeWith({ deleted: ['leads:id:inbox-102', 'leads:cc:value point systems private limited|other'] })
+    const { store, report } = mergeImport(s, [{ feed: 'leads', items: [found('Value Point Systems', 'Kochi')] }], now)
+    expect(store.leads).toHaveLength(0)
+    expect(report.leads.skippedDeleted).toBe(1)
+  })
+
+  test('different companies are still added', () => {
+    const s = storeWith({ leads: [lead('Cezen Technologies')] })
+    const { store } = mergeImport(s, [{ feed: 'leads', items: [found('Zoondia Software (P) Ltd')] }], now)
+    expect(store.leads).toHaveLength(2)
+  })
+
+  test('matchKeys gives a lead its company names', () => {
+    expect(matchKeys('leads', { company: 'Gruppozenit India (P) Ltd', city: 'Trivandrum' })).toEqual(['leads:cc:gruppozenit india (p) ltd|trivandrum', 'leads:co:gruppozenit india'])
   })
 })

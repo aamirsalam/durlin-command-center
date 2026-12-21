@@ -94,7 +94,7 @@ test('a KPI card opens exactly the list it counted, whatever was filtered before
   seed()
   render(<App />)
   const card = screen.getByRole('button', { name: /Active tenders/ })
-  const count = Number(card.textContent!.match(/\d+/)![0])
+  const count = Number(card.querySelector('.kpi-figure .sr-only')!.textContent)
   await userEvent.click(card)
   expect(screen.getAllByRole('row')).toHaveLength(count + 1)
 })

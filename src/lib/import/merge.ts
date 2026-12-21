@@ -26,10 +26,42 @@ export function matchKeys(feed: Feed, r: AnyPartial): string[] {
     if (r.title && r.authority) keys.push(`tenders:ta:${norm(r.title)}|${norm(r.authority)}`)
   } else if (feed === 'leads') {
     if (r.company && r.city) keys.push(`leads:cc:${norm(r.company)}|${norm(r.city)}`)
+    if (r.company) keys.push(...companyNames(r.company).map((n) => `leads:co:${n}`))
   } else if (r.name && r.date) {
     keys.push(`events:nd:${norm(r.name)}|${istDate(r.date)}`)
   }
   return keys
+}
+
+const LEGAL = new Set(['p', 'pvt', 'private', 'ltd', 'limited', 'llp', 'inc', 'co', 'corp'])
+const bare = (s: string) => {
+  const w = norm(s.replace(/&/g, ' and ')).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  while (w.length > 1 && LEGAL.has(w[w.length - 1])) w.pop()
+  return w.join(' ')
+}
+
+/**
+ * The names a company goes by, so the daily search can't re-add it with a new suffix or city:
+ * "Cezen Technologies Pvt Ltd" is "cezen technologies", and "Kerala State Electronics
+ * Development Corporation Ltd (Keltron)" is also "keltron". A one-word name in brackets is a short name.
+ */
+export function companyNames(company: string): string[] {
+  const inside = [...company.matchAll(/\(([^)]*)\)/g)].map((m) => bare(m[1])).filter((n) => n && !n.includes(' ') && !LEGAL.has(n))
+  const names = [bare(company.replace(/\([^)]*\)/g, ' ')), ...inside].filter((n) => n.length >= 3)
+  return [...new Set(names)]
+}
+
+const isName = (k: string) => k.startsWith('leads:co:')
+
+/** Deleted leads from before name keys existed only left company|city: read their names from it. */
+function withNames(deleted: string[]): Set<string> {
+  const out = new Set(deleted)
+  for (const k of deleted) {
+    if (!k.startsWith('leads:cc:')) continue
+    const company = k.slice('leads:cc:'.length, k.lastIndexOf('|'))
+    companyNames(company).forEach((n) => out.add(`leads:co:${n}`))
+  }
+  return out
 }
 
 const FILLER = new Set(['and', 'for', 'the', 'with', 'from'])
@@ -75,7 +107,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function mergeImport(store: Store, batches: ImportBatch[], now: Date): { store: Store; report: Record<Feed, FeedReport> } {
   const stamp = now.toISOString()
   const next: Store = { ...store, tenders: [...store.tenders], leads: [...store.leads], events: [...store.events] }
-  const deleted = new Set(store.deleted)
+  const deleted = withNames(store.deleted)
   const blank = (): FeedReport => ({ added: 0, updated: 0, unchanged: 0, skippedDeleted: 0, invalid: [] })
   const report: Record<Feed, FeedReport> = { tenders: blank(), leads: blank(), events: blank() }
 
@@ -98,8 +130,9 @@ export function mergeImport(store: Store, batches: ImportBatch[], now: Date): { 
       }
       const inc = item.record
       const keys = matchKeys(feed, inc)
-      const exact = keys.map((k) => index.get(k)).find((i) => i !== undefined)
-      let hit = exact
+      const exact = keys.filter((k) => !isName(k)).map((k) => index.get(k)).find((i) => i !== undefined)
+      // Same company under another name or city: treat it like a look-alike and only fill gaps.
+      let hit = exact ?? keys.filter(isName).map((k) => index.get(k)).find((i) => i !== undefined)
       if (hit === undefined && inc.source === 'auto' && !keys.some((k) => deleted.has(k))) {
         const alike = list.flatMap((r, i) => (looksSame(feed, r as AnyPartial, inc) ? [i] : []))
         if (alike.length === 1) hit = alike[0] // more than one: don't guess

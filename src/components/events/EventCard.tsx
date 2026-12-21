@@ -68,9 +68,15 @@ export function EventCard({ event, now, onOpen, onEdit, dispatch }: { event: Eve
         <span className="text-xs font-medium text-ink-400">Prep checklist</span>
         <span className="flex items-center gap-2">
           <span aria-hidden className="h-1 w-16 overflow-hidden rounded-full bg-ink-800">
-            <span className={cx('block h-full rounded-full', done === total && total > 0 ? 'bg-sea-400' : 'bg-gold-400')} style={{ width: total ? `${(done / total) * 100}%` : 0 }} />
+            <span className={cx('progress-fill block h-full rounded-full', done === total && total > 0 ? 'bg-sea-400' : 'bg-gold-400')} style={{ transform: `scaleX(${total ? done / total : 0})` }} />
           </span>
-          <span className="text-xs tabular-nums text-ink-400">{done}/{total}</span>
+          {done === total && total > 0 && (
+            <svg aria-hidden viewBox="0 0 16 16" className="check-draw size-3.5 text-sea-300" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="8" cy="8" r="6.5" pathLength={1} />
+              <path d="M5.2 8.3l1.9 1.9 3.7-4" pathLength={1} />
+            </svg>
+          )}
+          <span className="text-xs tabular-nums text-ink-400">{done}/{total}<span className="sr-only">{done === total && total > 0 ? ', prep done' : ''}</span></span>
         </span>
       </div>
       <ul className="mt-2 space-y-0.5">

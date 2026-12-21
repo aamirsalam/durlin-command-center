@@ -41,6 +41,14 @@
   --color-lilac-400: oklch(0.74 0.11 295);
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Motion timings, so every component moves on the same clock. */
+:root {
+  --dur-instant: 100ms;
+  --dur-fast: 200ms;
+  --dur-base: 300ms;
 }
 
 :root {
@@ -185,7 +193,50 @@ body::before {
   }
 }
 
+/* The active tab's gold line slides to the tab you pick instead of jumping. */
+.tab-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  width: 100px;
+  transform-origin: left;
+  background-color: var(--color-gold-400);
+  transition: transform var(--dur-fast) var(--ease-in-out-strong);
+}
+
+/* Checklist progress grows from the left. */
+.progress-fill {
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-out-strong), background-color var(--dur-fast);
+}
+
+/* Prep done: the circle closes, then the tick draws. */
+.check-draw circle,
+.check-draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw var(--dur-fast) var(--ease-out-strong) both;
+}
+.check-draw path {
+  animation-delay: 180ms;
+  animation-duration: 160ms;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tab-indicator,
+  .progress-fill {
+    transition: none;
+  }
+  .check-draw circle,
+  .check-draw path {
+    animation: none;
+  }
   .press:active:not(:disabled) {
     transform: none;
   }
