@@ -86,3 +86,14 @@ test('government contractors can be filtered, and links in the signal open', () 
   render(<LeadsTab leads={[c]} search="" now={now} filters={NO_LEAD_FILTERS} onFilters={() => {}} onOpen={() => {}} onClearPreset={() => {}} dispatch={() => {}} onQuickAdd={() => {}} onImport={() => {}} />)
   expect(screen.getByRole('link', { name: 'example.com' })).toHaveAttribute('href', 'https://www.example.com/award')
 })
+
+test('new work from the same company shows as numbered wins under the signal', () => {
+  const k = l({ id: 'k', company: 'Keltron', signalDetail: 'Won the KSEB tender.', wins: [
+    { at: '2026-12-15T04:00:00Z', signalType: 'Government contractor', signalDetail: 'Won the KWA tender.' },
+    { at: '2026-12-21T04:00:00Z', signalType: 'Government contractor', signalDetail: 'Won the Metro tender.' },
+  ] })
+  render(<LeadsTab leads={[k]} search="" now={now} filters={NO_LEAD_FILTERS} onFilters={() => {}} onOpen={() => {}} onClearPreset={() => {}} dispatch={() => {}} onQuickAdd={() => {}} onImport={() => {}} />)
+  expect(screen.getByText('Won the KSEB tender.')).toBeInTheDocument()
+  expect(screen.getByText('Win 1').parentElement).toHaveTextContent('Won the KWA tender.')
+  expect(screen.getByText('Win 2').parentElement).toHaveTextContent('Won the Metro tender.')
+})

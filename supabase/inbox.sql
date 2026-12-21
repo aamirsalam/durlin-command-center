@@ -69,8 +69,9 @@ $$;
 revoke all on function private.bare_company(text) from public;
 revoke all on function private.company_names(text) from public;
 
--- The daily search agent can't re-add a company that is already a lead, was deleted,
--- or is waiting in the inbox, under another suffix, city or short name. Returns how many were stored.
+-- A company already on the dashboard can come in again: the dashboard logs the new work as
+-- Win 1, Win 2... on the existing lead. Only companies you deleted (and that aren't leads again)
+-- stay blocked, under any suffix, city or short name. Returns how many were stored.
 create or replace function public.add_to_inbox(passphrase text, items jsonb)
 returns integer
 language plpgsql
@@ -78,11 +79,10 @@ security definer
 set search_path = ''
 as $$
 declare
-  uid   uuid;
-  n     integer := 0;
-  e     jsonb;
-  names text[];
-  known text[];
+  uid     uuid;
+  n       integer := 0;
+  e       jsonb;
+  blocked text[];
 begin
   if length(coalesce(passphrase, '')) < 32 then
     raise exception 'not allowed';
@@ -105,31 +105,25 @@ begin
     raise exception 'inbox is full; open the dashboard to empty it';
   end if;
 
-  known := array(
+  blocked := array(
+    (
+      select substr(k, 10)
+      from public.dashboards d, jsonb_array_elements_text(coalesce(d.data -> 'deleted', '[]')) k
+      where d.user_id = uid and k like 'leads:co:%'
+      union
+      select unnest(private.company_names(substring(k from '^leads:cc:(.*)\|[^|]*$')))
+      from public.dashboards d, jsonb_array_elements_text(coalesce(d.data -> 'deleted', '[]')) k
+      where d.user_id = uid and k like 'leads:cc:%'
+    )
+    except
     select unnest(private.company_names(l ->> 'company'))
     from public.dashboards d, jsonb_array_elements(coalesce(d.data -> 'leads', '[]')) l
     where d.user_id = uid
-    union
-    select substr(k, 10)
-    from public.dashboards d, jsonb_array_elements_text(coalesce(d.data -> 'deleted', '[]')) k
-    where d.user_id = uid and k like 'leads:co:%'
-    union
-    select unnest(private.company_names(substring(k from '^leads:cc:(.*)\|[^|]*$')))
-    from public.dashboards d, jsonb_array_elements_text(coalesce(d.data -> 'deleted', '[]')) k
-    where d.user_id = uid and k like 'leads:cc:%'
-    union
-    select unnest(private.company_names(i.item ->> 'company'))
-    from public.inbox i
-    where i.user_id = uid and i.feed = 'leads'
   );
 
   for e in select value from jsonb_array_elements(items) loop
-    if e ->> 'feed' = 'leads' then
-      names := private.company_names(e -> 'item' ->> 'company');
-      if names && known then
-        continue;
-      end if;
-      known := known || names;
+    if e ->> 'feed' = 'leads' and private.company_names(e -> 'item' ->> 'company') && blocked then
+      continue;
     end if;
     insert into public.inbox (user_id, feed, item) values (uid, e ->> 'feed', e -> 'item');
     n := n + 1;

@@ -1,6 +1,6 @@
 import { mergeImport, matchKeys, companyNames } from './merge'
 import { emptyStore } from '../storage'
-import type { Store, Tender, EventItem } from '../../types'
+import type { Store, Tender, EventItem, Lead } from '../../types'
 import type { Normalized } from './normalize'
 
 const now = new Date('2026-12-10T04:30:00Z')
@@ -206,5 +206,42 @@ describe('leads under another name', () => {
 
   test('matchKeys gives a lead its company names', () => {
     expect(matchKeys('leads', { company: 'Gruppozenit India (P) Ltd', city: 'Trivandrum' })).toEqual(['leads:cc:gruppozenit india (p) ltd|trivandrum', 'leads:co:gruppozenit india'])
+  })
+})
+
+describe('the daily search finds a lead again', () => {
+  const now = new Date('2026-12-21T10:00:00Z')
+  const base = (): Store => ({
+    version: 1, tenders: [], events: [], deleted: [],
+    leads: [{ id: 'k', company: 'Keltron (Kerala State Electronics Development Corporation Ltd)', city: 'Trivandrum', signalType: 'Government contractor', signalDetail: 'Won the KSEB tender.', priorityScore: 60, outreachStatus: 'Contacted', notes: 'Met their IT head', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z', source: 'manual' } as Lead],
+  })
+  const found = (detail: string, extra: Record<string, unknown> = {}) => ({ ok: true as const, record: { id: 'inbox-200', source: 'auto' as const, company: 'Keltron (IT Business Group)', city: 'Trivandrum' as const, signalType: 'Government contractor' as const, signalDetail: detail, priorityScore: 80, ...extra } })
+
+  it('logs new work as Win 1 and keeps the original signal and notes', () => {
+    const { store, report } = mergeImport(base(), [{ feed: 'leads', items: [found('Won the KWA billing tender.', { notes: 'Pitch billing ops' })] }], now)
+    const l = store.leads[0]
+    expect(store.leads).toHaveLength(1)
+    expect(report.leads.updated).toBe(1)
+    expect(l.signalDetail).toBe('Won the KSEB tender.')
+    expect(l.notes).toBe('Met their IT head')
+    expect(l.wins).toEqual([{ at: now.toISOString(), signalType: 'Government contractor', signalDetail: 'Won the KWA billing tender.', priorityScore: 80, notes: 'Pitch billing ops' }])
+    expect(l.priorityScore).toBe(80)
+    expect(l.updatedAt).toBe(now.toISOString())
+  })
+
+  it('numbers the next win and ignores the same signal twice', () => {
+    let s = mergeImport(base(), [{ feed: 'leads', items: [found('Won the KWA billing tender.')] }], now).store
+    s = mergeImport(s, [{ feed: 'leads', items: [found('won the KWA billing tender.'), found('Won the KSEB tender.')] }], now).store
+    expect(s.leads[0].wins).toHaveLength(1)
+    s = mergeImport(s, [{ feed: 'leads', items: [found('Won the Kochi Metro tender.', { priorityScore: 40 })] }], now).store
+    expect(s.leads[0].wins!.map((w) => w.signalDetail)).toEqual(['Won the KWA billing tender.', 'Won the Kochi Metro tender.'])
+    expect(s.leads[0].priorityScore).toBe(80)
+  })
+
+  it('still keeps a deleted company out', () => {
+    const s = { ...base(), leads: [], deleted: ['leads:co:keltron'] }
+    const { store, report } = mergeImport(s, [{ feed: 'leads', items: [found('Won the KWA billing tender.')] }], now)
+    expect(store.leads).toHaveLength(0)
+    expect(report.leads.skippedDeleted).toBe(1)
   })
 })

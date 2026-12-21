@@ -1,5 +1,5 @@
 import { DEFAULT_CHECKLIST, USER_OWNED, newId } from '../../types'
-import type { Feed, Store, AnyRecord, ChecklistItem } from '../../types'
+import type { Feed, Store, AnyRecord, ChecklistItem, Lead, LeadWin } from '../../types'
 import { norm } from '../text'
 import { istDate } from '../dates'
 import type { AnyPartial, Normalized } from './normalize'
@@ -151,6 +151,32 @@ export function mergeImport(store: Store, batches: ImportBatch[], now: Date): { 
       }
 
       const cur = list[hit] as unknown as Record<string, unknown>
+      if (feed === 'leads' && inc.source === 'auto') {
+        // The daily search found this company again: keep what's there, fill blanks, and log new work as a win.
+        const lead = cur as unknown as Lead
+        const found = inc as Partial<Lead>
+        const gaps: Record<string, unknown> = {}
+        for (const [k, v] of Object.entries(inc)) if (!META.includes(k) && isAtDefault(k, cur[k]) && !isAtDefault(k, v)) gaps[k] = v
+        const seen = [lead.signalDetail, ...(lead.wins ?? []).map((w) => w.signalDetail)].map((d) => norm(d ?? ''))
+        const win: LeadWin | undefined =
+          found.signalDetail && !('signalDetail' in gaps) && !seen.includes(norm(found.signalDetail))
+            ? { at: stamp, signalType: found.signalType ?? lead.signalType, signalDetail: found.signalDetail, priorityScore: found.priorityScore, notes: found.notes }
+            : undefined
+        if (!win && Object.keys(gaps).length === 0) {
+          rep.unchanged++
+          continue
+        }
+        const rec = {
+          ...lead,
+          ...gaps,
+          ...(win && { wins: [...(lead.wins ?? []), win], priorityScore: Math.max(lead.priorityScore, found.priorityScore ?? 0) }),
+          updatedAt: stamp,
+        } as Lead
+        list[hit] = rec
+        matchKeys(feed, rec).forEach((k) => index.set(k, hit))
+        rep.updated++
+        continue
+      }
       const patch: Record<string, unknown> = {}
       for (const [k, v] of Object.entries(inc)) {
         if (META.includes(k)) continue

@@ -120,6 +120,11 @@ export function LeadsTab({ leads, filters: f, onFilters, search, preset, now, on
                   <td role="cell" className="max-w-[320px] px-3 py-2.5 text-xs max-lg:order-3 max-lg:max-w-none max-lg:basis-full">
                     <div className="text-ink-300">{signalOf(l)}</div>
                     {l.signalDetail && <div className="text-ink-500 wrap-anywhere"><LinkedText text={l.signalDetail} /></div>}
+                    {l.wins?.map((w, i) => (
+                      <div key={`${w.at}-${i}`} className="mt-1 text-ink-500 wrap-anywhere">
+                        <span className="font-medium text-gold-300">Win {i + 1}</span> · {formatIst(w.at, false)} · <LinkedText text={w.signalDetail} />
+                      </div>
+                    ))}
                   </td>
                   <td role="cell" className="px-3 py-2.5 text-xs max-lg:order-4 max-lg:basis-full">
                     <div className="text-ink-200 wrap-anywhere">{l.contactName ?? <span className="text-ink-500">No contact yet</span>}</div>

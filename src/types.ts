@@ -65,6 +65,15 @@ export interface Tender extends Base {
   status: TenderStatus
 }
 
+/** New work the daily search found for a company already on the dashboard, shown as Win 1, Win 2... */
+export interface LeadWin {
+  at: string
+  signalType: SignalType
+  signalDetail: string
+  priorityScore?: number
+  notes?: string
+}
+
 export interface Lead extends Base {
   company: string
   city: City
@@ -78,6 +87,7 @@ export interface Lead extends Base {
   priorityScore: number
   outreachStatus: OutreachStatus
   meetingAt?: string
+  wins?: LeadWin[]
 }
 
 export interface ChecklistItem {

@@ -134,6 +134,6 @@ curl -sS -X POST "$DURLIN_SUPABASE_URL/rest/v1/rpc/add_to_inbox" \
   --data @/tmp/items.json
 ```
 
-The reply is the number of items stored. Leads for a company already on the dashboard, deleted from it or waiting in the inbox are skipped, even under another suffix, city or short name, so the number can be lower than you sent. If it is an error, fix the JSON and retry once. Never print the passphrase.
+The reply is the number of items stored. Leads for a company deleted from the dashboard are skipped, even under another suffix, city or short name, so the number can be lower than you sent. A company already on the dashboard is fine to send again when it has new work: the dashboard adds it to that lead as Win 1, Win 2 and so on, so put the new work in `signalDetail`. If it is an error, fix the JSON and retry once. Never print the passphrase.
 
 Do not commit, push or open pull requests. Finish with a short summary: how many tenders (by tier), events and leads you sent, how many searches and page reads you made, and one line for each checklist step: what it gave, or why it could not be read.

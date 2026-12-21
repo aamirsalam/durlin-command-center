@@ -67,6 +67,13 @@ export function RecordDetails({ feed, record, onClose, onEdit }: { feed: Feed; r
           </div>
         ))}
       </dl>
+      {feed === 'leads' && (record as Lead).wins?.map((w, i) => (
+        <section key={`${w.at}-${i}`} aria-label={`Win ${i + 1}`} className="mt-4 rounded-lg border border-ink-800 bg-ink-950/60 p-3 text-sm text-ink-200">
+          <p className="mb-1 text-xs text-ink-500"><span className="font-medium text-gold-300">Win {i + 1}</span> · {formatIst(w.at, false)} · {w.signalType}{w.priorityScore !== undefined && ` · priority ${w.priorityScore}`}</p>
+          <p className="wrap-anywhere"><LinkedText text={w.signalDetail} /></p>
+          {w.notes && <p className="mt-1 whitespace-pre-line text-ink-400 wrap-anywhere"><LinkedText text={w.notes} /></p>}
+        </section>
+      ))}
     </Modal>
   )
 }
