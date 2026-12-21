@@ -30,10 +30,11 @@ Written so a fresh Claude session (chat or Claude Code) knows what happened in A
   so "X Pvt Ltd" in another city doesn't come in as a new lead. Deleted companies stay deleted under name variants.
 - 21 Dec, commit e92912a (SQL only, no redeploy): `add_to_inbox` skips leads whose company already exists, was
   deleted, or is waiting in the inbox, and repeats within one call. It returns the number stored.
-- 21 Dec, in progress at the time of writing: Aamir decided that when a company already on the dashboard comes in
+- 21 Dec, commit dcf2613 ("Log repeat-company leads as numbered wins"): Aamir decided that when a company already on the dashboard comes in
   with new work, it should not be skipped. It goes on the existing lead as numbered entries labelled Win 1, Win 2,
   Win 3 (each with date, source and signal), the lead's updatedAt is bumped so it rises to the top, and the
-  original notes stay as the notes field. Deleted companies stay blocked. Check `git log` to see whether it shipped.
+  original notes stay as the notes field. Deleted companies stay blocked. It was being shipped to production as this note was written; check the live
+  deployment matches main.
 
 ### Still open
 - Held back on purpose (they change how deleting works, ask Aamir first): undo on delete, stacked toasts.
